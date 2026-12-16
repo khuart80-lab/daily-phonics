@@ -6,6 +6,8 @@
 <title>30일 데일리 파닉스 · 5세 영어 매일 미션</title>
 <meta property="og:title" content="30일 데일리 파닉스">
 <meta property="og:description" content="5세 아이를 위한 알파벳·CVC 30일 매일 파닉스 — 원어민 듣기, 3종 게임, A4 워크북 PDF, 도장판까지">
+<meta property="og:image" content="https://khuart80-lab.github.io/daily-phonics/kieugi-logo.png">
+<link rel="icon" type="image/png" href="kieugi-logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
@@ -282,6 +284,18 @@
     background: var(--surface-soft); color: var(--text); text-decoration: none;
     font-family: Jua, sans-serif; font-size: 14.5px;
   }
+
+  /* made by 키읔이 */
+  .credit {
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    margin-top: 18px; font-family: Jua, sans-serif; font-size: 13.5px; color: var(--muted);
+  }
+  .credit img {
+    width: 40px; height: 40px; border-radius: 12px; background: #fff;
+    border: 1.5px solid var(--border); box-shadow: 0 2px 6px rgba(70, 50, 15, 0.08);
+    display: block; flex-shrink: 0;
+  }
+  .credit b { color: var(--text); font-weight: 400; }
 </style>
 </head>
 <body>
@@ -323,6 +337,11 @@
     <div class="stamp-grid" id="stampGrid"></div>
     <p class="sec-sub" style="margin:14px 0 0; text-align:center;">🐣 매일 조금씩, 30일 파닉스 완성!</p>
   </section>
+
+  <footer class="credit">
+    <img src="kieugi-logo.png" alt="키읔이 로고" width="40" height="40">
+    <span>Made by <b>키읔이</b></span>
+  </footer>
 </div>
 
 <script src="audio_1.js"></script>
