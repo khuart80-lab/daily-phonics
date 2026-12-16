@@ -102,29 +102,36 @@
   .sec-sub { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 
   /* listen */
-  .word-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 14px; }
+  .word-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 14px; }
   .word-card {
-    background: var(--bg); border: 2px solid var(--border); border-radius: 18px; padding: 10px 4px 8px;
+    background: linear-gradient(180deg, #FFFAF0 0%, var(--bg) 100%);
+    border: 2.5px solid #F3E4CC; border-radius: 22px; padding: 8px 2px 9px;
     text-align: center; cursor: pointer; min-width: 0; transition: transform .12s ease, border-color .15s;
   }
   .word-card:active { transform: scale(.96); }
   .word-card.playing { border-color: var(--unit-color, var(--accent)); background: var(--unit-soft, #FFF0F0); }
-  .word-card svg { width: 100%; max-width: 74px; height: auto; display: block; margin: 0 auto 4px; }
-  .word-en { font-family: Jua, sans-serif; font-size: clamp(12.5px, 4.3vw, 17px); display: block; letter-spacing: -0.2px; }
+  .word-card svg { width: 100%; max-width: 140px; height: auto; display: block; margin: 0 auto 5px; }
+  .word-en { font-family: Jua, sans-serif; font-size: clamp(13px, 4.6vw, 19px); display: block; letter-spacing: -0.2px; }
   .word-en .hl { color: var(--unit-color, var(--accent)); }
   .word-ko { font-size: 11.5px; color: var(--muted); }
 
   .sentence {
     display: flex; align-items: center; gap: 10px; background: var(--surface-soft);
-    border: 2px solid transparent; border-radius: 18px; padding: 8px; margin-bottom: 9px;
+    border: 2px solid transparent; border-radius: 22px; padding: 8px; margin-bottom: 10px;
   }
   .sentence.playing { border-color: var(--unit-color, var(--accent)); }
-  .sentence .pic { width: 108px; flex: 0 0 108px; border-radius: 12px; overflow: hidden; background: #fff; }
+  .sentence .pic { width: 140px; flex: 0 0 140px; border-radius: 16px; overflow: hidden; background: #fff;
+                   border: 2px solid #F6E7D2; }
   .sentence .pic svg { width: 100%; height: auto; display: block; }
   .sentence .txt { min-width: 0; flex: 1; }
-  .sentence .en { font-family: Jua, sans-serif; font-size: 16.5px; margin: 0 0 1px; }
+  .sentence .en { font-family: Jua, sans-serif; font-size: 16px; margin: 0 0 1px; }
   .sentence .ko { font-size: 12px; color: var(--muted); margin: 0; }
   .sentence .btns { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+  @media (min-width: 560px) {
+    .word-card svg { max-width: 168px; }
+    .sentence .pic { width: 196px; flex: 0 0 196px; }
+    .sentence .en { font-size: 18px; }
+  }
 
   .icon-btn {
     border: none; border-radius: 12px; padding: 8px 10px; font-family: Jua, sans-serif; font-size: 13px;
@@ -152,13 +159,14 @@
   .game-stage { text-align: center; }
   .game-progress { font-size: 12.5px; color: var(--muted); }
   .game-prompt { font-family: Jua, sans-serif; font-size: 20px; margin: 6px 0 12px; }
-  .game-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 12px 0; }
+  .game-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 12px 0; }
   .choice {
-    background: var(--bg); border: 2.5px solid var(--border); border-radius: 18px; padding: 12px 4px;
+    background: linear-gradient(180deg, #FFFAF0 0%, var(--bg) 100%);
+    border: 2.5px solid #F3E4CC; border-radius: 22px; padding: 10px 2px;
     cursor: pointer; min-width: 0;
   }
-  .choice svg { width: 100%; max-width: 82px; height: auto; display: block; margin: 0 auto 4px; }
-  .choice .nm { font-family: Jua, sans-serif; font-size: 14.5px; }
+  .choice svg { width: 100%; max-width: 150px; height: auto; display: block; margin: 0 auto 5px; }
+  .choice .nm { font-family: Jua, sans-serif; font-size: 15px; }
   .choice.correct { border-color: var(--mint); background: rgba(46,196,182,.15); }
   .choice.wrong { border-color: #FF6B6B; animation: shake .3s ease; }
   .choice.big { padding: 20px 4px; }
@@ -199,7 +207,8 @@
     background: var(--bg); border: 2.5px solid var(--border); border-radius: 16px; padding: 6px 4px;
     cursor: pointer; min-width: 0; transition: transform .12s ease, border-color .15s;
   }
-  .m-card.pic svg { width: 100%; max-width: 60px; height: auto; display: block; margin: 0 auto 2px; }
+  .m-card.pic svg { width: 100%; max-width: 110px; height: auto; display: block; margin: 0 auto 2px; }
+  @media (min-width: 560px) { .m-card.pic svg { max-width: 132px; } }
   .m-card .word { font-family: Jua, sans-serif; font-size: clamp(17px, 5.6vw, 22px); display: block; padding: 12px 0; }
   .m-card .word .hl { color: var(--unit-color, var(--accent)); }
   .m-card .ko { font-size: 11px; color: var(--muted); display: block; }
@@ -856,7 +865,7 @@ function balloonData(u) {
   const isCVC = u.id.indexOf("CVC") === 0;
   let items = [];
   if (isCVC) {
-    const extra = { at: "mat", an: "man", ig: "big", og: "hog" }[u.id.split("_")[1]] || "";
+    const extra = { op: "top", un: "fun", ug: "rug", et: "wet" }[u.id.split("_")[1]] || "";
     const targets = u.words.map(w => w.word);
     if (extra && targets.indexOf(extra) < 0) targets.push(extra);
     const pool = [];
