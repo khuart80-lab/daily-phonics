@@ -41,6 +41,23 @@
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* [수정] 버튼·카드가 iOS에서 확실히 눌리도록: 더블탭 확대·길게 누르기 선택·글자 선택을 막아요 */
+  button { font: inherit; color: inherit; margin: 0; -webkit-appearance: none; appearance: none; }
+  .word-card, .choice, .m-card, .bubble, .day-btn, .step-tab, .mode-pill, .icon-btn,
+  .primary-btn, .secondary-btn, .ghost-btn, .big-listen, .stamp-pill, .slot, .sentence .pic {
+    touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    cursor: pointer;
+  }
+  .slot { cursor: default; }
+  .slot.ready { cursor: pointer; }
+  /* 카드·버튼 안의 그림과 글자가 탭을 가로채지 않게 */
+  .word-card svg, .choice svg, .m-card svg, .sentence .pic svg,
+  .word-card .word-en, .word-card .word-ko, .choice .nm, .m-card .word, .m-card .ko,
+  .bubble .txt, .day-btn .d, .day-btn .l, .day-btn .tick,
+  .step-tab span, .mode-pill span, .slot .no, .slot .lt, .slot .st,
+  .stamp-pill span, .icon-btn span { pointer-events: none; }
   html, body {
     margin: 0; padding: 0;
     background: var(--bg); color: var(--text);
@@ -129,6 +146,7 @@
   .sentence .en { font-family: Jua, sans-serif; font-size: 16px; margin: 0 0 1px; }
   .sentence .ko { font-size: 12px; color: var(--muted); margin: 0; }
   .sentence .btns { display: flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+  /* 넓은 화면(태블릿·가로 모드)에서는 v2 그림을 조금 더 크게 */
   @media (min-width: 560px) {
     .word-card svg { max-width: 168px; }
     .sentence .pic { width: 196px; flex: 0 0 196px; }
@@ -232,7 +250,7 @@
     .balloon-board { background: linear-gradient(180deg, #1E2A38 0%, #2A2030 58%, #2C2718 100%); border-color: #333B45; }
   }
   .bubble {
-    aspect-ratio: 1 / 1; border-radius: 50%; display: grid; place-items: center;
+    padding: 0; aspect-ratio: 1 / 1; border-radius: 50%; display: grid; place-items: center;
     font-family: Jua, sans-serif; color: #3A2E1E; cursor: pointer; user-select: none;
     border: 3px solid rgba(255,255,255,.8); min-width: 0; position: relative;
     box-shadow: inset -4px -6px 10px rgba(0,0,0,.06), 0 4px 10px rgba(60,90,140,.13);
@@ -358,9 +376,38 @@ const CLIPS = window.AUDIO_CLIPS || {};
 
 const $ = id => document.getElementById(id);
 
-let activeDay = parseInt(sessionStorage.getItem("activeDay") || "1", 10);
-let activeTab = sessionStorage.getItem("activeTab") || "listen";
-let gameMode = sessionStorage.getItem("gameMode") || "listen";
+/* 저장소가 막혀 있어도(프라이버시 모드 등) 화면이 멈추지 않게 감싸요 */
+function makeStore(pick) {
+  const mem = Object.create(null);
+  return {
+    get(k) {
+      try {
+        const v = pick().getItem(k);
+        if (v !== null && v !== undefined) return v;
+      } catch (e) {}
+      return k in mem ? mem[k] : null;
+    },
+    set(k, v) {
+      mem[k] = String(v);
+      try { pick().setItem(k, mem[k]); } catch (e) {}
+    }
+  };
+}
+const LS = makeStore(() => window.localStorage);
+const SS = makeStore(() => window.sessionStorage);
+
+/* 탭 핸들러: 예외 한 번으로 화면 전체가 먹통이 되지 않게 한곳에서 잡아요 */
+function on(el, handler) {
+  if (!el) return;
+  el.addEventListener("click", function (ev) {
+    try { handler.call(this, ev); }
+    catch (err) { try { console.error("[tap]", err); } catch (e) {} }
+  });
+}
+
+let activeDay = parseInt(SS.get("activeDay") || "1", 10);
+let activeTab = SS.get("activeTab") || "listen";
+let gameMode = SS.get("gameMode") || "listen";
 let lastShownDay = null;
 
 const MODES = [
@@ -371,22 +418,106 @@ const MODES = [
 function modeInfo(id) { return MODES.find(m => m.id === id) || MODES[0]; }
 
 function unit() { return LESSONS.find(l => l.day === activeDay) || LESSONS[0]; }
-function isDone(id, mission) { return localStorage.getItem(`mission_${id}_${mission}`) === "1"; }
-function isStamped(id) { return localStorage.getItem(`stamp_${id}`) === "1"; }
-function isGameWin(id, mode) { return localStorage.getItem(`gamewin_${id}_${mode}`) === "1"; }
+function isDone(id, mission) { return LS.get(`mission_${id}_${mission}`) === "1"; }
+function isStamped(id) { return LS.get(`stamp_${id}`) === "1"; }
+function isGameWin(id, mode) { return LS.get(`gamewin_${id}_${mode}`) === "1"; }
 function gameWinCount(id) { return MODES.filter(m => isGameWin(id, m.id)).length; }
 function doneCount(id) { return ["listen", "game", "work"].filter(m => isDone(id, m)).length; }
 function allDone(id) { return doneCount(id) === 3; }
 function setDone(mission) {
   const id = unit().id;
-  if (!isDone(id, mission)) localStorage.setItem(`mission_${id}_${mission}`, "1");
+  if (!isDone(id, mission)) LS.set(`mission_${id}_${mission}`, "1");
   renderChrome();
 }
 
 /* --------------------------------------------------------------- audio
-   한 개의 클립 = 한 개의 파일(data URI). 현재 위치를 옮기거나 잘라 쓰지 않아요.
-   탭 핸들러 안에서 곧바로 new Audio(...).play() 를 불러야 iPhone에서도 소리가 나요. */
-let curAudio = null, loopKey = null, loopTimer = null, queueTimer = null;
+   [수정] 전에는 탭마다 new Audio("data:audio/mp3;base64,...") 를 새로 만들었어요.
+   그 방식은 (1) 매번 base64 를 다시 풀어야 해서 재생이 늦고 앞뒤가 뚝뚝 끊기고
+   (2) 앞의 Audio 를 버리면 제스처로 열어 둔 재생 권한까지 함께 사라져서
+   이어듣기·반복·게임 자동재생(타이머)에서 소리가 끊기거나 멈췄어요.
+   이제는 base64 MP3 를 처음 한 번만 Blob URL 로 바꿔 캐시하고,
+   미리 만들어 둔 <audio> 두 개(말소리용 voiceEl · 효과음용 fxEl)를 계속 재사용해요.
+   같은 요소를 쓰기 때문에 첫 탭에서 열린 재생 권한이 이어져 끊기지 않아요. */
+const CLIP_URLS = new Map();          // clip key -> blob: URL
+let audioUnlocked = false;
+let curAudio = null, loopKey = null, loopTimer = null, queueTimer = null, voiceToken = 0;
+
+/* base64 data URI -> blob: URL (클립마다 한 번만) */
+function toBlobUrl(src) {
+  if (!src) return "";
+  if (src.slice(0, 5) !== "data:") return src;
+  const comma = src.indexOf(",");
+  if (comma < 0) return src;
+  const meta = src.slice(5, comma);
+  const mime = (meta.split(";")[0] || "audio/mpeg").trim() || "audio/mpeg";
+  try {
+    const body = src.slice(comma + 1);
+    let bytes;
+    if (/;base64/i.test(meta)) {
+      const bin = atob(body);
+      bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    } else {
+      const txt = decodeURIComponent(body);
+      bytes = new Uint8Array(txt.length);
+      for (let i = 0; i < txt.length; i++) bytes[i] = txt.charCodeAt(i);
+    }
+    return URL.createObjectURL(new Blob([bytes], { type: mime }));
+  } catch (e) {
+    return src;            /* 변환에 실패하면 원래 data URI 로라도 재생해요 */
+  }
+}
+function clipUrl(key) {
+  if (!key) return "";
+  if (CLIP_URLS.has(key)) return CLIP_URLS.get(key);
+  const url = toBlobUrl(CLIPS[key]);
+  CLIP_URLS.set(key, url);
+  return url;
+}
+/* 오늘 쓸 클립은 미리 변환해 두어 첫 탭부터 바로 소리가 나게 */
+function warmClips(keys) {
+  const run = () => { keys.forEach(k => { if (CLIPS[k]) clipUrl(k); }); };
+  try {
+    if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 120);
+  } catch (e) { setTimeout(run, 120); }
+}
+
+function makePlayer() {
+  const el = document.createElement("audio");
+  el.setAttribute("playsinline", "");
+  el.setAttribute("webkit-playsinline", "");
+  el.preload = "auto";
+  el.style.position = "absolute";
+  el.style.width = "0px"; el.style.height = "0px";
+  el.style.opacity = "0"; el.style.pointerEvents = "none";
+  document.body.appendChild(el);
+  return el;
+}
+const voiceEl = makePlayer();     // 낱말·문장 말소리
+const fxEl = makePlayer();        // 딩동댕·뽕 같은 효과음
+
+/* 아주 짧은 무음 WAV — 첫 터치에서 두 플레이어를 미리 열어 두는 데만 써요 */
+const SILENT_WAV = "data:audio/wav;base64,UklGRkQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+
+const PLAY_CONTROLS = ".word-card, .sentence, .choice, .m-card, .bubble, .big-listen, #playAllBtn, .slot.ready";
+function unlockAudio(ev) {
+  if (audioUnlocked) return;
+  const t = ev && ev.target;
+  // 소리를 내는 버튼을 누른 거라면, 그 재생 자체가 권한을 열어 줘요(무음을 따로 틀지 않음)
+  if (t && t.closest && t.closest(PLAY_CONTROLS)) return;
+  audioUnlocked = true;
+  [voiceEl, fxEl].forEach(el => {
+    try {
+      el.src = SILENT_WAV;
+      const p = el.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  });
+}
+document.addEventListener("pointerdown", unlockAudio, true);
+document.addEventListener("touchstart", unlockAudio, true);
+document.addEventListener("click", unlockAudio, true);
 
 function clearPlaying() {
   document.querySelectorAll(".playing").forEach(el => el.classList.remove("playing"));
@@ -394,70 +525,72 @@ function clearPlaying() {
 function resetLoopBtns() {
   document.querySelectorAll(".icon-btn.looping").forEach(b => { b.classList.remove("looping"); b.textContent = "🔁 반복"; });
 }
-function stopAudio() {
+/* 진행 중인 말소리와 예약된 이어듣기를 모두 멈춰요 */
+function stopVoice() {
+  voiceToken++;                     // 이전 클립의 onended 콜백은 무시
   loopKey = null;
   clearTimeout(loopTimer); clearTimeout(queueTimer);
   loopTimer = queueTimer = null;
-  if (curAudio) {
-    try { curAudio.onended = null; curAudio.pause(); curAudio.currentTime = 0; } catch (e) {}
-    curAudio = null;
-  }
+  try {
+    voiceEl.onended = null; voiceEl.onerror = null;
+    voiceEl.pause(); voiceEl.currentTime = 0;
+  } catch (e) {}
+  curAudio = null;
+}
+function stopAudio() {
+  stopVoice();
   clearPlaying();
   resetLoopBtns();
 }
-function makeAudio(key, onEnd) {
-  const src = CLIPS[key];
-  if (!src) return null;
-  const a = new Audio(src);
-  a.preload = "auto";
-  if (onEnd) a.onended = onEnd;
-  return a;
+/* 말소리: 이미 열어 둔 voiceEl 을 그대로 다시 써요 */
+function playVoice(key, onEnd) {
+  const url = clipUrl(key);
+  try { voiceEl.onended = null; voiceEl.onerror = null; voiceEl.pause(); } catch (e) {}
+  const token = ++voiceToken;
+  if (!url) { if (onEnd) onEnd(); return null; }
+  try { voiceEl.currentTime = 0; } catch (e) {}
+  voiceEl.src = url;
+  const done = () => {
+    if (token !== voiceToken) return;      // 그 사이 다른 소리가 시작됐어요
+    curAudio = null;
+    if (onEnd) { try { onEnd(); } catch (e) {} }
+  };
+  voiceEl.onended = done;
+  voiceEl.onerror = done;
+  curAudio = voiceEl;
+  const p = voiceEl.play();
+  if (p && p.catch) p.catch(() => {});
+  return voiceEl;
 }
 function playOne(key, el, onEnd) {
   stopAudio();
-  const a = makeAudio(key);
-  if (!a) return null;
-  curAudio = a;
   if (el) el.classList.add("playing");
-  a.onended = () => {
+  return playVoice(key, () => {
     if (el) el.classList.remove("playing");
-    if (curAudio === a) curAudio = null;
     if (onEnd) onEnd();
-  };
-  a.onerror = () => {
-    if (el) el.classList.remove("playing");
-    if (curAudio === a) curAudio = null;
-    if (onEnd) onEnd();
-  };
-  const p = a.play();
-  if (p && p.catch) p.catch(() => {});
-  return a;
+  });
 }
 function playSfx(key) {
-  const a = makeAudio(key);
-  if (!a) return;
-  const p = a.play();
+  const url = clipUrl(key);
+  if (!url) return;
+  try { fxEl.pause(); fxEl.currentTime = 0; } catch (e) {}
+  fxEl.src = url;
+  const p = fxEl.play();
   if (p && p.catch) p.catch(() => {});
 }
 function toggleLoop(key, el, btn) {
   if (loopKey === key) { stopAudio(); return; }
   stopAudio();
   loopKey = key;
+  if (btn) { btn.classList.add("looping"); btn.textContent = "⏹ 멈춤"; }
   const again = () => {
     if (loopKey !== key) return;
-    const a = makeAudio(key);
-    if (!a) return;
-    curAudio = a;
     if (el) el.classList.add("playing");
-    a.onended = () => {
+    playVoice(key, () => {
+      if (loopKey !== key) return;
       if (el) el.classList.remove("playing");
-      if (curAudio === a) curAudio = null;
-      if (loopKey === key) loopTimer = setTimeout(again, 850);
-    };
-    a.onerror = () => { if (loopKey === key) stopAudio(); };
-    const p = a.play();
-    if (p && p.catch) p.catch(() => {});
-    if (btn) { btn.classList.add("looping"); btn.textContent = "⏹ 멈춤"; }
+      loopTimer = setTimeout(again, 850);
+    });
   };
   again();
 }
@@ -467,22 +600,12 @@ function playQueue(list) {
   const step = () => {
     if (k >= list.length) return;
     const it = list[k++];
-    const a = makeAudio(it.key);
-    if (!a) { step(); return; }
-    curAudio = a;
     if (it.el) it.el.classList.add("playing");
-    a.onended = () => {
+    playVoice(it.key, () => {
       if (it.el) it.el.classList.remove("playing");
-      if (curAudio === a) curAudio = null;
+      if (k >= list.length) return;
       queueTimer = setTimeout(step, 620);
-    };
-    a.onerror = () => {
-      if (it.el) it.el.classList.remove("playing");
-      if (curAudio === a) curAudio = null;
-      queueTimer = setTimeout(step, 200);
-    };
-    const p = a.play();
-    if (p && p.catch) p.catch(() => {});
+    });
   };
   step();
 }
@@ -526,13 +649,13 @@ function renderChrome() {
     b.className = cls.join(" ");
     b.innerHTML = `<span class="d">${l.day}일</span><span class="l">${l.id.indexOf("CVC") === 0 ? "-" + l.id.split("_")[1] : l.id}</span>`
       + (isStamped(l.id) ? '<span class="tick">⭐</span>' : "");
-    b.onclick = () => {
+    on(b, () => {
       stopAudio();
       activeDay = l.day;
-      sessionStorage.setItem("activeDay", activeDay);
+      SS.set("activeDay", activeDay);
       lastShownDay = null;
       renderAll();
-    };
+    });
     strip.appendChild(b);
   });
   const activeBtn = strip.querySelector(".active");
@@ -565,22 +688,24 @@ function renderChrome() {
   grid.innerHTML = "";
   LESSONS.forEach(l => {
     const stamped = isStamped(l.id), ready = allDone(l.id) && !stamped;
-    const slot = document.createElement("div");
+    const slot = document.createElement("button");
+    slot.type = "button";
     slot.className = "slot" + (stamped ? " stamped" : ready ? " ready" : allDone(l.id) ? " done" : "");
+    slot.setAttribute("aria-label", `${l.day}일차 ${l.id}`);
     const marks = ["listen", "game", "work"].map(m => isDone(l.id, m) ? "●" : "○").join("");
     slot.innerHTML = `
       <div class="st">${stamped ? "🌟" : ready ? "👆" : ""}</div>
       <div class="lt">${l.id.indexOf("CVC") === 0 ? "-" + l.id.split("_")[1] : l.id}</div>
       <div class="no">${l.day}일 ${stamped ? "" : marks}</div>`;
     if (ready) {
-      slot.onclick = () => {
-        localStorage.setItem(`stamp_${l.id}`, "1");
+      on(slot, () => {
+        LS.set(`stamp_${l.id}`, "1");
         activeDay = l.day;
-        sessionStorage.setItem("activeDay", activeDay);
+        SS.set("activeDay", activeDay);
         lastShownDay = null;
         playOne("yay");
         renderAll();
-      };
+      });
     }
     grid.appendChild(slot);
   });
@@ -607,13 +732,15 @@ function renderListen(u, p) {
 
   const wg = $("words");
   u.words.forEach((w, i) => {
-    const card = document.createElement("div");
+    const card = document.createElement("button");      // div 대신 시맨틱 button
+    card.type = "button";
     card.className = "word-card";
+    card.setAttribute("aria-label", `${w.word} 소리 듣기`);
     card.innerHTML = `
       <svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg>
       <span class="word-en">${wordHtml(u, w)}</span>
       <span class="word-ko">${w.ko}</span>`;
-    card.onclick = () => playOne(clipKeyOf(i), card);
+    on(card, () => playOne(clipKeyOf(i), card));
     wg.appendChild(card);
     items.push({ key: clipKeyOf(i), el: card });
   });
@@ -633,19 +760,24 @@ function renderListen(u, p) {
         <button class="icon-btn once">🔊 듣기</button>
         <button class="icon-btn loop">🔁 반복</button>
       </div>`;
-    box.querySelector(".once").onclick = () => playOne(clipKeyOf(i), box);
-    box.querySelector(".loop").onclick = (e) => toggleLoop(clipKeyOf(i), box, e.currentTarget);
-    box.querySelector(".pic").onclick = () => playOne(clipKeyOf(i), box);
+    on(box.querySelector(".once"), () => playOne(clipKeyOf(i), box));
+    on(box.querySelector(".loop"), (e) => toggleLoop(clipKeyOf(i), box, e.currentTarget));
+    on(box.querySelector(".pic"), () => playOne(clipKeyOf(i), box));
     sl.appendChild(box);
     items.push({ key: clipKeyOf(i), el: box });
   });
 
-  $("playAllBtn").onclick = () => playQueue(items);
-  $("finishBtn").onclick = () => {
+  on($("playAllBtn"), () => playQueue(items));
+  on($("finishBtn"), () => {
     playOne("chime");
     setDone("listen");
-    $("finishBtn").textContent = "✅ 듣기 미션 완료됨 (다시 들어도 좋아요)";
-  };
+    if ($("finishBtn")) $("finishBtn").textContent = "✅ 듣기 미션 완료됨 (다시 들어도 좋아요)";
+  });
+
+  // 오늘 쓸 클립을 미리 blob 으로 바꿔 두어 첫 탭부터 바로 나게 해요
+  warmClips([0, 1, 2].map(i => `${u.id}_w${i}`)
+    .concat([0, 1].map(k => `${u.id}_s${k}`))
+    .concat(["chime", "yay"]));
 }
 
 /* ----------------------------------------------------------------- 2) game */
@@ -675,15 +807,17 @@ function renderGame(u, p, inGesture) {
     <div class="game-note">오늘 클리어한 게임 ${won} / 3${won === 3 ? " — 전부 해냈어요! 🏅" : ""}</div>`;
 
   p.querySelectorAll(".mode-pill").forEach(b => {
-    b.onclick = () => {
+    on(b, () => {
       if (b.dataset.mode !== gameMode) {
         stopAudio();
         gameMode = b.dataset.mode;
-        sessionStorage.setItem("gameMode", gameMode);
+        SS.set("gameMode", gameMode);
+        resetGameState();
+      } else if (gstate.finished) {
         resetGameState();
       }
       renderGame(u, p, true);
-    };
+    });
   });
 
   const stage = $("gameStage");
@@ -703,25 +837,28 @@ function renderGameWin(u, stage) {
       <button class="primary-btn" id="again">🔄 한 번 더 하기</button>
       <button class="secondary-btn" id="nextMode">🎮 다른 게임 해 보기</button>
     </div>`;
-  $("again").onclick = () => { resetGameState(); renderGame(unit(), $("panel"), true); };
-  $("nextMode").onclick = () => {
+  on($("again"), () => { resetGameState(); renderGame(unit(), $("panel"), true); });
+  on($("nextMode"), () => {
     const idx = MODES.findIndex(m => m.id === gameMode);
     gameMode = MODES[(idx + 1) % MODES.length].id;
-    sessionStorage.setItem("gameMode", gameMode);
+    SS.set("gameMode", gameMode);
     resetGameState();
     renderGame(unit(), $("panel"), true);
-  };
+  });
 }
 
 function finishGame(u) {
   gstate.finished = true;
   const id = u.id;
   if (!isGameWin(id, gameMode) || !isDone(id, "game")) {
-    localStorage.setItem(`gamewin_${id}_${gameMode}`, "1");
-    localStorage.setItem(`mission_${id}_game`, "1");
+    LS.set(`gamewin_${id}_${gameMode}`, "1");
+    LS.set(`mission_${id}_game`, "1");
     renderChrome();
   }
-  if ($("gameStage")) renderGame(u, $("panel"), false);
+  // 다른 탭으로 넘어간 뒤에 끝나면 지금 보고 있는 화면을 덮어쓰지 않게
+  if (activeTab === "game" && $("gameStage") && document.body.contains($("gameStage"))) {
+    renderGame(u, $("panel"), false);
+  }
 }
 
 /* 2-1) 소리 듣고 찾기 ------------------------------------------------------ */
@@ -744,44 +881,46 @@ function renderListenGame(u, stage, inGesture) {
       <div class="feedback" id="fb">&nbsp;</div>
     </div>`;
 
-  $("replay").onclick = () => playOne(targetKey, null);
+  on($("replay"), () => playOne(targetKey, null));
 
   const box = $("choices");
   order.forEach(i => {
     const w = u.words[i];
-    const card = document.createElement("div");
+    const card = document.createElement("button");
+    card.type = "button";
     card.className = "choice";
+    card.setAttribute("aria-label", w.word);
     card.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg><div class="nm">${w.word}</div>`;
-    card.onclick = () => {
+    on(card, () => {
       if (gstate.locked) return;
       const fb = $("fb");
       if (i === gstate.round % u.words.length) {
         gstate.locked = true;
         card.classList.add("correct", "bounce");
-        fb.textContent = "딩동댕! 맞았어요 ⭐";
-        fb.style.color = "var(--mint)";
+        if (fb) { fb.textContent = "딩동댕! 맞았어요 ⭐"; fb.style.color = "var(--mint)"; }
         if (gstate.round + 1 >= total) playSfx("yay"); else playSfx("chime");
         setTimeout(() => {
           gstate.round++;
           gstate.locked = false;
           gstate.leftOrder = null;
           if (gstate.round >= total) { finishGame(u); }
-          else { renderListenGame(u, stage, false); }
+          else if (activeTab === "game" && document.body.contains(stage)) { renderListenGame(u, stage, false); }
         }, 900);
       } else {
         card.classList.add("wrong");
-        fb.textContent = "다시 들어 볼까요?";
-        fb.style.color = "#FF6B6B";
+        if (fb) { fb.textContent = "다시 들어 볼까요?"; fb.style.color = "#FF6B6B"; }
         playSfx("boing");
         setTimeout(() => card.classList.remove("wrong"), 420);
       }
-    };
+    });
     box.appendChild(card);
   });
 
-  // 탭 직후에 그려진 화면이면 바로 들려주고, 아니면 조용히 한 번 시도해요.
+  // 탭 직후에 그려진 화면이면 바로 들려주고, 아니면 열어 둔 플레이어로 한 번 더 시도해요.
   if (inGesture) playOne(targetKey, null);
-  else setTimeout(() => { const a = makeAudio(targetKey); if (a) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } }, 320);
+  else setTimeout(() => {
+    if (activeTab === "game" && document.body.contains(stage) && !gstate.locked) playVoice(targetKey);
+  }, 320);
 }
 
 /* 2-2) 그림-단어 짝맞추기 -------------------------------------------------- */
@@ -805,12 +944,14 @@ function renderMatch(u, stage, inGesture) {
 
   left.forEach(i => {
     const w = u.words[i];
-    const c = document.createElement("div");
+    const c = document.createElement("button");
+    c.type = "button";
     c.className = "m-card pic" + (gstate.matched.indexOf(i) >= 0 ? " matched" : "");
     c.dataset.i = i;
     c.dataset.side = "pic";
+    c.setAttribute("aria-label", w.ko);
     c.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg><span class="ko">${w.ko}</span>`;
-    c.onclick = () => {
+    on(c, () => {
       if (gstate.matched.indexOf(i) >= 0) return;
       if (gstate.sel && gstate.sel.side === "word") {
         const j = gstate.sel.i;
@@ -819,18 +960,20 @@ function renderMatch(u, stage, inGesture) {
       }
       gstate.sel = { side: "pic", i };
       refreshSel();
-    };
+    });
     leftCol.appendChild(c);
   });
 
   right.forEach(i => {
     const w = u.words[i];
-    const c = document.createElement("div");
+    const c = document.createElement("button");
+    c.type = "button";
     c.className = "m-card" + (gstate.matched.indexOf(i) >= 0 ? " matched" : "");
     c.dataset.i = i;
     c.dataset.side = "word";
+    c.setAttribute("aria-label", w.word);
     c.innerHTML = `<span class="word">${wordHtml(u, w)}</span>`;
-    c.onclick = () => {
+    on(c, () => {
       if (gstate.matched.indexOf(i) >= 0) return;
       if (gstate.sel && gstate.sel.side === "pic") {
         const j = gstate.sel.i;
@@ -839,7 +982,7 @@ function renderMatch(u, stage, inGesture) {
       }
       gstate.sel = { side: "word", i };
       refreshSel();
-    };
+    });
     rightCol.appendChild(c);
   });
 
@@ -855,8 +998,7 @@ function renderMatch(u, stage, inGesture) {
     card.classList.add("miss");
     card.classList.remove("sel");
     const fb = $("fb");
-    fb.textContent = "음~ 다시 한번 볼까요?";
-    fb.style.color = "#FF6B6B";
+    if (fb) { fb.textContent = "음~ 다시 한번 볼까요?"; fb.style.color = "#FF6B6B"; }
     playSfx("boing");
     setTimeout(() => card.classList.remove("miss"), 420);
     gstate.sel = null;
@@ -868,13 +1010,12 @@ function renderMatch(u, stage, inGesture) {
     gstate.matched.push(i);
     gstate.sel = null;
     const fb = $("fb");
-    fb.textContent = last ? "짝! 다 맞췄어요 🎉" : "짝! 맞았어요 👏";
-    fb.style.color = "var(--mint)";
+    if (fb) { fb.textContent = last ? "짝! 다 맞췄어요 🎉" : "짝! 맞았어요 👏"; fb.style.color = "var(--mint)"; }
     if (last) playSfx("yay");
     else playOne(clipKeyOf(i), null, () => playSfx("chime"));
     setTimeout(() => {
       if (gstate.matched.length >= u.words.length) finishGame(u);
-      else if ($("gameStage")) renderMatch(u, $("gameStage"), false);
+      else if (activeTab === "game" && $("gameStage")) renderMatch(u, $("gameStage"), false);
     }, 1150);
   }
 }
@@ -940,30 +1081,41 @@ function renderBalloon(u, stage, inGesture) {
 
   const board = $("board");
   gstate.bubbles.forEach((b, idx) => {
-    const el = document.createElement("div");
+    const el = document.createElement("button");
+    el.type = "button";
     const word = b.text.length > 1;
     el.className = "bubble" + (word ? " word" : "") + (b.text.length >= 7 ? " long" : "");
+    el.setAttribute("aria-label", b.text);
     el.style.background = BUBBLE_COLORS[idx % BUBBLE_COLORS.length];
     el.style.animationDelay = (idx * 0.19).toFixed(2) + "s";
     el.innerHTML = `<span class="txt">${b.text}</span>`;
     if (gstate.popped.indexOf(idx) >= 0) el.classList.add("gone");
-    el.onclick = () => {
+    on(el, () => {
       if (el.classList.contains("gone") || el.classList.contains("pop")) return;
       if (b.target) {
+        // [수정] 풍선마다 걸어 둔 animation-delay(떠다니기 시작 시차)가 터지는 애니메이션까지
+        // 늦춰서 뒤쪽 풍선은 효과가 안 보이고 사라졌어요. 터질 땐 지연을 0으로 되돌려요.
+        el.style.animationDelay = "0s";
         el.classList.add("pop");
         playSfx(targetsTotal - gstate.popped.length - 1 <= 0 ? "yay" : "pop");
         gstate.popped.push(idx);
-        setTimeout(() => el.classList.add("gone"), 400);
+        setTimeout(() => el.classList.add("gone"), 430);
         const left = targetsTotal - gstate.popped.length;
-        $("bc").textContent = `${targetsTotal - left} / ${targetsTotal}`;
-        stage.querySelector(".game-progress").textContent = left > 0 ? `목표 풍선 ${left}개 남았어요` : "다 터뜨렸어요!";
+        const bc = $("bc");
+        if (bc) bc.textContent = `${targetsTotal - left} / ${targetsTotal}`;
+        const gp = stage.querySelector(".game-progress");
+        if (gp) gp.textContent = left > 0 ? `목표 풍선 ${left}개 남았어요` : "다 터뜨렸어요!";
         if (left <= 0) setTimeout(() => finishGame(u), 520);
       } else {
+        el.style.animationDelay = "0s";
         el.classList.add("miss");
         playSfx("boing");
-        setTimeout(() => el.classList.remove("miss"), 400);
+        setTimeout(() => {
+          el.classList.remove("miss");
+          el.style.animationDelay = (idx * 0.19).toFixed(2) + "s";   // 다시 둥실둥실 시차 복원
+        }, 400);
       }
-    };
+    });
     board.appendChild(el);
   });
 }
@@ -987,7 +1139,7 @@ function renderWork(u, p) {
     <button class="primary-btn" id="dl">🖨️ A4 워크북 PDF 받기 (2장·프린트용)</button>
     <button class="secondary-btn" id="finishWork">${isDone(u.id, "work") ? "✅ 워크북 미션 완료됨" : "✅ 워크북 다 풀었어요! (미션 완료)"}</button>`;
 
-  $("dl").onclick = () => {
+  on($("dl"), () => {
     const btn = $("dl");
     try {
       const b64 = (window.WORKBOOKS && window.WORKBOOKS[u.id]) || "";
@@ -1004,33 +1156,37 @@ function renderWork(u, p) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 6000);
-      btn.textContent = "🖨️ 저장했어요! 또 받으려면 다시 눌러요";
+      if (btn) btn.textContent = "🖨️ 저장했어요! 또 받으려면 다시 눌러요";
     } catch (e) {
-      btn.textContent = "다시 한 번 눌러 주세요";
+      if (btn) btn.textContent = "다시 한 번 눌러 주세요";
     }
-  };
-  $("finishWork").onclick = () => {
+  });
+  on($("finishWork"), () => {
     playOne("chime");
     setDone("work");
-    $("finishWork").textContent = "✅ 워크북 미션 완료됨";
-  };
+    if ($("finishWork")) $("finishWork").textContent = "✅ 워크북 미션 완료됨";
+  });
 }
 
 /* ------------------------------------------------------------------- init */
 document.querySelectorAll(".step-tab").forEach(tab => {
-  tab.onclick = () => {
+  on(tab, () => {
     stopAudio();
     activeTab = tab.dataset.tab;
-    sessionStorage.setItem("activeTab", activeTab);
+    SS.set("activeTab", activeTab);
     renderAll(true);
-  };
+  });
 });
-$("stampPill").onclick = () => $("stampBoard").scrollIntoView({ behavior: "smooth" });
+on($("stampPill"), () => {
+  const sb = $("stampBoard");
+  if (sb && sb.scrollIntoView) sb.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 function renderAll(inGesture) { renderChrome(); renderPanel(inGesture); }
 
 // 오늘 마지막에 보던 화면을 이어서 열어 줘요.
 renderAll(false);
+warmClips(["chime", "yay", "boing", "pop"]);
 </script>
 </body>
 </html>
