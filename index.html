@@ -482,7 +482,10 @@ let lastShownDay = null;
 
 /* ------------------------------------------------------- 3단계 난이도
    🌱 씨앗(seed): 그림-낱말을 통째로 · 🌿 새싹(sprout): 첫소리(onset)에 집중 ·
-   🌳 나무(tree): 문장 읽기·이해. 고른 단계는 localStorage 의 phonics_level 에만 저장해요. */
+   🌳 나무(tree): 문장 읽기·이해. 고른 단계는 localStorage 의 phonics_level 에만 저장해요.
+   [확장 훅] 장모음·이중자음(ai·ee·sh·ch·th …) 낱말/문장도 data.js 의 words·sentences 와
+   ART·SCENES·AUDIO_CLIPS 의 키 규칙(`${u.id}_w0~2`, `${u.id}_s0~1`)만 같게 이어 붙이면
+   buildPairs()·keywordOf()·renderTreeQuiz() 가 그대로 동작해요. */
 const LEVELS = [
   { id: "seed",   icon: "🌱", name: "씨앗", sub: "4~5세", age: "처음 시작 · 4~5세 추천",     desc: "그림과 낱말을 통째로" },
   { id: "sprout", icon: "🌿", name: "새싹", sub: "5~6세", age: "알파벳 좀 앎 · 5~6세 추천", desc: "첫소리(onset)에 집중" },
