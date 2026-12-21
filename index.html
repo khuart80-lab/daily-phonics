@@ -237,6 +237,69 @@
   .m-card.matched .ko::after { content: " ✓"; color: var(--mint); font-weight: 700; }
   .m-card.miss { animation: shake .3s ease; border-color: #FF6B6B; }
 
+  /* 3단계 난이도 선택 (🌱 씨앗 · 🌿 새싹 · 🌳 나무) */
+  .level-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 5px; }
+  .level-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    padding: 7px 3px 6px; border-radius: 16px; border: 2px solid var(--border);
+    background: var(--surface); color: var(--text); font-family: Jua, sans-serif;
+    font-size: 14.5px; line-height: 1.15; cursor: pointer; min-width: 0;
+  }
+  .level-btn .lv-sub { font-family: Pretendard, sans-serif; font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .level-btn.active { border-color: var(--unit-color, var(--accent)); background: var(--unit-soft, #FFF0F0); }
+  .level-note { margin: 0 2px 10px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.35; }
+  .level-note b { color: var(--unit-color, var(--accent)); font-family: Jua, sans-serif; font-weight: 400; }
+
+  /* 새싹: 첫 글자 가리개 */
+  .onset-mask {
+    display: inline-block; min-width: 0.82em; padding: 0 3px; margin-right: 1px;
+    border-radius: 7px; background: var(--unit-soft, #FFF0F0); color: var(--unit-color, var(--accent));
+    border-bottom: 2px dashed var(--unit-color, var(--accent)); text-align: center;
+  }
+  .onset-mask.shown { background: var(--unit-color, var(--accent)); color: #fff; border-bottom-color: transparent; animation: onsetPop .38s ease; }
+  @keyframes onsetPop { 0% { transform: scale(.7) } 55% { transform: scale(1.18) } 100% { transform: scale(1) } }
+  .m-card .onset-big { font-size: 1.15em; }
+  .m-card .rime-dots { color: var(--muted); letter-spacing: 1px; font-size: 0.82em; margin-left: 3px; }
+  .m-card .sent { font-family: Jua, sans-serif; font-size: 14.5px; line-height: 1.25; display: block; padding: 12px 5px; letter-spacing: -0.2px; }
+  .m-card .sent .kw, .sentence .en .kw { text-decoration: underline; text-decoration-color: var(--unit-color, var(--accent)); text-decoration-thickness: 2.5px; text-underline-offset: 3px; }
+  .m-card.pic svg.scene-svg { max-width: 100%; }
+  .m-card { position: relative; }
+  .m-card .link-dot {
+    position: absolute; top: 50%; width: 15px; height: 15px; border-radius: 50%; transform: translateY(-50%);
+    background: var(--surface); border: 3px solid var(--unit-color, var(--accent)); pointer-events: none; z-index: 2;
+  }
+  .match-col.left .link-dot { right: -9px; }
+  .match-col.right .link-dot { left: -9px; }
+  .m-card.matched .link-dot { background: var(--mint); border-color: var(--mint); }
+
+  /* 고무줄 선긋기 (짝수 날) */
+  .line-board {
+    position: relative; padding: 2px 9px; margin-top: 4px;
+    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .line-board .match-grid { gap: 3px 26px; }
+  .line-board .m-card { cursor: pointer; }
+  .line-board .m-card * { pointer-events: none; }
+  .line-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
+  .line-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .line-halo { stroke: var(--surface); stroke-width: 9; opacity: .92; }
+  .line-done { stroke: var(--mint); stroke-width: 5.5; }
+  .line-pull, .line-spring { stroke: var(--unit-color, var(--accent)); stroke-width: 5.5; }
+  .line-stub { stroke: var(--unit-color, var(--accent)); stroke-width: 5; opacity: .9; }
+  .line-knot { fill: var(--mint); stroke: var(--surface); stroke-width: 2; }
+  .line-tip { fill: var(--unit-color, var(--accent)); stroke: var(--surface); stroke-width: 2.5; }
+  .line-tip.pulse { animation: tipPulse 1s ease-in-out infinite; }
+  @keyframes tipPulse { 0%,100% { r: 7px } 50% { r: 9.5px } }
+  .line-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .m-card.snap { animation: snapPop .38s ease; }
+  @keyframes snapPop { 0% { transform: scale(1) } 45% { transform: scale(1.05) } 100% { transform: scale(1) } }
+  /* 나무: 문장 빈칸·문장 카드 */
+  .blank { display: inline-block; min-width: 2.4em; border-bottom: 2.5px dashed var(--unit-color, var(--accent)); color: var(--unit-color, var(--accent)); }
+  .sent-ko { display: block; font-family: Pretendard, sans-serif; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .game-choices.sent-list { grid-template-columns: 1fr; gap: 8px; }
+  .choice.sent-choice { width: 100%; padding: 14px 10px; display: flex; align-items: center; justify-content: center; }
+  .choice.sent-choice .nm { font-size: 16px; line-height: 1.3; }
+
   /* balloon pop */
   .balloon-tip { font-family: Jua, sans-serif; font-size: 16px; margin: 0 0 2px; }
   .balloon-tip .hl { color: var(--unit-color, var(--accent)); }
@@ -326,6 +389,13 @@
     <button class="stamp-pill" id="stampPill">🏆 <span id="stampCount">0</span>/30</button>
   </header>
 
+  <div class="level-bar" id="levelBar" role="tablist" aria-label="학습 단계">
+    <button type="button" class="level-btn" data-level="seed" role="tab" aria-selected="true"><span class="lv-name">🌱 씨앗</span><span class="lv-sub">4~5세</span></button>
+    <button type="button" class="level-btn" data-level="sprout" role="tab" aria-selected="false"><span class="lv-name">🌿 새싹</span><span class="lv-sub">5~6세</span></button>
+    <button type="button" class="level-btn" data-level="tree" role="tab" aria-selected="false"><span class="lv-name">🌳 나무</span><span class="lv-sub">6~7세</span></button>
+  </div>
+  <div class="level-note" id="levelNote"></div>
+
   <div class="strip-wrap"><div class="strip" id="strip"></div></div>
 
   <div class="mission-bar">
@@ -410,12 +480,33 @@ let activeTab = SS.get("activeTab") || "listen";
 let gameMode = SS.get("gameMode") || "listen";
 let lastShownDay = null;
 
+/* ------------------------------------------------------- 3단계 난이도
+   🌱 씨앗(seed): 그림-낱말을 통째로 · 🌿 새싹(sprout): 첫소리(onset)에 집중 ·
+   🌳 나무(tree): 문장 읽기·이해. 고른 단계는 localStorage 의 phonics_level 에만 저장해요. */
+const LEVELS = [
+  { id: "seed",   icon: "🌱", name: "씨앗", sub: "4~5세", age: "처음 시작 · 4~5세 추천",     desc: "그림과 낱말을 통째로" },
+  { id: "sprout", icon: "🌿", name: "새싹", sub: "5~6세", age: "알파벳 좀 앎 · 5~6세 추천", desc: "첫소리(onset)에 집중" },
+  { id: "tree",   icon: "🌳", name: "나무", sub: "6~7세", age: "읽기 시작 · 6~7세 추천",     desc: "문장 읽기·이해" }
+];
+function readLevel() {
+  const v = LS.get("phonics_level");
+  return LEVELS.some(l => l.id === v) ? v : "seed";
+}
+let curLevel = readLevel();
+
+/* 홀수 날 = 짝맞추기(match) / 짝수 날 = 고무줄 선긋기(line). 완료 키는 둘 다 gamewin_${id}_match */
+function isLineDay(u) { return !!(u && u.day % 2 === 0); }
+
 const MODES = [
   { id: "listen",  ic: "🔊", label: "소리 찾기", short: "소리 듣고 찾기" },
   { id: "match",   ic: "🧩", label: "짝맞추기", short: "그림-단어 짝맞추기" },
   { id: "balloon", ic: "🫧", label: "풍선놀이", short: "글자 풍선 터뜨리기" }
 ];
-function modeInfo(id) { return MODES.find(m => m.id === id) || MODES[0]; }
+function modeInfo(id, u) {
+  const m = MODES.find(x => x.id === id) || MODES[0];
+  if (id === "match" && u && isLineDay(u)) return { id: "match", ic: "🪢", label: "고무줄 선긋기", pill: "선긋기", short: "고무줄 선긋기" };
+  return m;
+}
 
 function unit() { return LESSONS.find(l => l.day === activeDay) || LESSONS[0]; }
 function isDone(id, mission) { return LS.get(`mission_${id}_${mission}`) === "1"; }
@@ -518,6 +609,19 @@ function unlockAudio(ev) {
 document.addEventListener("pointerdown", unlockAudio, true);
 document.addEventListener("touchstart", unlockAudio, true);
 document.addEventListener("click", unlockAudio, true);
+/* 고무줄 선긋기처럼 손을 뗀 뒤(애니메이션 콜백)에 소리가 나는 경우를 위해,
+   보드를 누르는 순간 두 플레이어를 조용히 미리 열어 둬요. */
+function unlockNow() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  [voiceEl, fxEl].forEach(el => {
+    try {
+      el.src = SILENT_WAV;
+      const p = el.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+  });
+}
 
 function clearPlaying() {
   document.querySelectorAll(".playing").forEach(el => el.classList.remove("playing"));
@@ -638,6 +742,16 @@ function renderChrome() {
   document.documentElement.style.setProperty("--unit-color", u.color);
   document.documentElement.style.setProperty("--unit-soft", u.soft);
 
+  // 3단계 선택 표시
+  const lvInfo = LEVELS.find(l => l.id === curLevel) || LEVELS[0];
+  document.querySelectorAll(".level-btn").forEach(b => {
+    const on = b.dataset.level === lvInfo.id;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  const lvNote = $("levelNote");
+  if (lvNote) lvNote.innerHTML = `<b>${lvInfo.icon} ${lvInfo.name}</b> — ${lvInfo.age} · ${lvInfo.desc}`;
+
   const strip = $("strip");
   strip.innerHTML = "";
   LESSONS.forEach(l => {
@@ -720,11 +834,32 @@ function renderPanel(inGesture) {
 }
 
 /* --------------------------------------------------------------- 1) listen */
+/* 새싹 단계: 이번에 누른 카드의 첫 글자를 드러내요 (기억만 하고 저장은 안 해요) */
+const revealedOnset = new Set();
+function listenWordHtml(u, w, i) {
+  if (curLevel === "sprout") {
+    if (revealedOnset.has(`${u.id}_w${i}`)) return `<span class="onset-mask shown">${w.first}</span>${w.rest}`;
+    return `<span class="onset-mask">?</span>${w.rest}`;
+  }
+  return wordHtml(u, w);
+}
+function revealOnset(u, i) {
+  const k = `${u.id}_w${i}`;
+  if (revealedOnset.has(k)) return false;
+  revealedOnset.add(k);
+  return true;
+}
+
 function renderListen(u, p) {
   const items = [];
+  const sub = curLevel === "sprout"
+    ? "그림을 누르면 소리가 나고, 가려진 첫 글자가 나타나요!"
+    : curLevel === "tree"
+      ? "문장을 듣고 따라 읽어 봐요. 밑줄 친 낱말에 귀 기울여요."
+      : "그림을 누르면 소리가 나요. 문장마다 그림을 보고 무슨 말인지 알아맞혀요.";
   p.innerHTML = `
     <h2 class="sec-title">🔊 눌러서 듣고 따라 말해요</h2>
-    <p class="sec-sub">그림을 누르면 소리가 나요. 문장마다 그림을 보고 무슨 말인지 알아맞혀요.</p>
+    <p class="sec-sub">${sub}</p>
     <div class="word-grid" id="words"></div>
     <div id="sentences"></div>
     <button class="secondary-btn" id="playAllBtn">▶︎ 하루 전체 듣기 (5개 이어듣기)</button>
@@ -738,9 +873,15 @@ function renderListen(u, p) {
     card.setAttribute("aria-label", `${w.word} 소리 듣기`);
     card.innerHTML = `
       <svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg>
-      <span class="word-en">${wordHtml(u, w)}</span>
+      <span class="word-en">${listenWordHtml(u, w, i)}</span>
       <span class="word-ko">${w.ko}</span>`;
-    on(card, () => playOne(clipKeyOf(i), card));
+    on(card, () => {
+      if (curLevel === "sprout" && revealOnset(u, i)) {
+        const en = card.querySelector(".word-en");
+        if (en) en.innerHTML = listenWordHtml(u, w, i);
+      }
+      playOne(clipKeyOf(i), card);
+    });
     wg.appendChild(card);
     items.push({ key: clipKeyOf(i), el: card });
   });
@@ -753,7 +894,7 @@ function renderListen(u, p) {
     box.innerHTML = `
       <div class="pic"><svg viewBox="0 0 320 200" aria-hidden="true">${SCENES[u.id + "_" + k] || ""}</svg></div>
       <div class="txt">
-        <p class="en">${s.en}</p>
+        <p class="en">${sentenceHtml(u, s.en)}</p>
         <p class="ko">${s.ko}</p>
       </div>
       <div class="btns">
@@ -801,7 +942,7 @@ function renderGame(u, p, inGesture) {
     <p class="sec-sub">게임 3가지 중 하나를 골라요. 하나만 끝내도 게임 미션 완료!</p>
     <div class="mode-bar" id="modeBar">
       ${MODES.map(m => `<button class="mode-pill${m.id === gameMode ? " active" : ""}${isGameWin(u.id, m.id) ? " won" : ""}" data-mode="${m.id}">
-        <span class="ic">${m.ic}</span><span>${m.label}</span></button>`).join("")}
+        <span class="ic">${m.ic}</span><span>${m.id === "match" && isLineDay(u) ? "선긋기" : m.label}</span></button>`).join("")}
     </div>
     <div id="gameStage"></div>
     <div class="game-note">오늘 클리어한 게임 ${won} / 3${won === 3 ? " — 전부 해냈어요! 🏅" : ""}</div>`;
@@ -822,13 +963,13 @@ function renderGame(u, p, inGesture) {
 
   const stage = $("gameStage");
   if (gstate.finished) return renderGameWin(u, stage);
-  if (gameMode === "match") return renderMatch(u, stage, inGesture);
+  if (gameMode === "match") return isLineDay(u) ? renderLine(u, stage, inGesture) : renderMatch(u, stage, inGesture);
   if (gameMode === "balloon") return renderBalloon(u, stage, inGesture);
   return renderListenGame(u, stage, inGesture);
 }
 
 function renderGameWin(u, stage) {
-  const info = modeInfo(gameMode);
+  const info = modeInfo(gameMode, u);
   stage.innerHTML = `
     <div class="game-stage">
       <div class="big-emoji">🎉</div>
@@ -862,20 +1003,71 @@ function finishGame(u) {
 }
 
 /* 2-1) 소리 듣고 찾기 ------------------------------------------------------ */
+/* 3단계·날짜 교차 공용 도우미 */
+function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+/* 문장 안에서 오늘의 낱말(복수형 -s/-es 포함)을 찾아요. 가장 먼저 나온 낱말을 고릅니다. */
+function keywordOf(u, en) {
+  let best = null;
+  u.words.forEach((w, i) => {
+    const m = new RegExp("\\b" + escRe(w.word) + "(s|es)?\\b", "i").exec(en);
+    if (m && (!best || m.index < best.match.index)) best = { i, word: w, match: m };
+  });
+  return best;
+}
+/* 나무 단계: 문장 속 오늘의 낱말에 밑줄 */
+function sentenceHtml(u, en) {
+  if (curLevel !== "tree") return en;
+  const kw = keywordOf(u, en);
+  if (!kw) return en;
+  const m = kw.match;
+  return `${en.slice(0, m.index)}<span class="kw">${m[0]}</span>${en.slice(m.index + m[0].length)}`;
+}
+/* 짝 3쌍 만들기: 씨앗·새싹은 그림↔낱말 3쌍, 나무는 장면↔문장 2쌍 + 그림↔낱말 1쌍 */
+function buildPairs(u) {
+  if (curLevel === "tree") {
+    return [
+      { id: 0, kind: "scene", k: 0, audio: `${u.id}_s0` },
+      { id: 1, kind: "scene", k: 1, audio: `${u.id}_s1` },
+      { id: 2, kind: "word", i: 0, audio: `${u.id}_w0` }
+    ];
+  }
+  return u.words.map((w, i) => ({ id: i, kind: "word", i, audio: clipKeyOf(i) }));
+}
+function leftCardHtml(u, p) {
+  if (p.kind === "scene") return `<svg class="scene-svg" viewBox="0 0 320 200" aria-hidden="true">${SCENES[u.id + "_" + p.k] || ""}</svg>`;
+  const w = u.words[p.i];
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg><span class="ko">${w.ko}</span>`;
+}
+function rightCardHtml(u, p) {
+  if (p.kind === "scene") {
+    const s = u.sentences[p.k] || u.sentences[0];
+    return `<span class="sent">${s.en}</span>`;
+  }
+  const w = u.words[p.i];
+  if (curLevel === "sprout") {
+    const n = Math.min(w.rest.length, 6);
+    const dots = new Array(n + 1).join("_ ").trim();
+    return `<span class="word"><span class="hl onset-big">${w.first}</span><span class="rime-dots">${dots}</span></span><span class="ko">${w.ko}</span>`;
+  }
+  return `<span class="word">${wordHtml(u, w)}</span>`;
+}
+
 function renderListenGame(u, stage, inGesture) {
   const total = 3;
   if (gstate.round >= total) {
     finishGame(u);
     return;
   }
+  if (curLevel === "tree") return renderTreeQuiz(u, stage, inGesture);
   const target = u.words[gstate.round % u.words.length];
   const targetKey = clipKeyOf(gstate.round % u.words.length);
   const order = gstate.leftOrder || (gstate.leftOrder = shuffle(u.words.map((w, i) => i)));
+  const sprout = curLevel === "sprout";
 
   stage.innerHTML = `
     <div class="game-stage">
       <div class="game-progress">문제 ${gstate.round + 1} / ${total}</div>
-      <div class="game-prompt">소리를 듣고 맞는 그림을 눌러요</div>
+      <div class="game-prompt">${sprout ? "소리를 듣고 첫 글자를 떠올리며 맞는 그림을 눌러요" : "소리를 듣고 맞는 그림을 눌러요"}</div>
       <button class="big-listen" id="replay">🔊 다시 듣기</button>
       <div class="game-choices" id="choices"></div>
       <div class="feedback" id="fb">&nbsp;</div>
@@ -890,12 +1082,17 @@ function renderListenGame(u, stage, inGesture) {
     card.type = "button";
     card.className = "choice";
     card.setAttribute("aria-label", w.word);
-    card.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg><div class="nm">${w.word}</div>`;
+    const nm = sprout ? `<span class="onset-mask">?</span>${w.rest}` : w.word;
+    card.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg><div class="nm">${nm}</div>`;
     on(card, () => {
       if (gstate.locked) return;
       const fb = $("fb");
       if (i === gstate.round % u.words.length) {
         gstate.locked = true;
+        if (sprout) {
+          const nmEl = card.querySelector(".nm");
+          if (nmEl) nmEl.innerHTML = `<span class="onset-mask shown">${w.first}</span>${w.rest}`;
+        }
         card.classList.add("correct", "bounce");
         if (fb) { fb.textContent = "딩동댕! 맞았어요 ⭐"; fb.style.color = "var(--mint)"; }
         if (gstate.round + 1 >= total) playSfx("yay"); else playSfx("chime");
@@ -923,16 +1120,146 @@ function renderListenGame(u, stage, inGesture) {
   }, 320);
 }
 
-/* 2-2) 그림-단어 짝맞추기 -------------------------------------------------- */
+/* 2-1b) 나무 단계: 문장 듣고 빈칸 낱말 / 문장 카드 고르기 ----------------- */
+function renderTreeQuiz(u, stage, inGesture) {
+  const total = 3;
+  const round = gstate.round;
+  const sentenceMode = round >= 2;                 // 0,1 = 빈칸 낱말 · 2 = 들은 문장 카드 찾기
+  const sIdx = sentenceMode ? 1 : round;
+  const sKey = `${u.id}_s${sIdx}`;
+  const sent = u.sentences[sIdx];
+  const en = sent.en;
+
+  if (!sentenceMode) {
+    const kw = keywordOf(u, en);
+    if (!kw) { gstate.round = 2; return renderTreeQuiz(u, stage, inGesture); }
+    const blanked = `${en.slice(0, kw.match.index)}<span class="blank">?</span>${en.slice(kw.match.index + kw.match[0].length)}`;
+    const order = gstate.leftOrder || (gstate.leftOrder = shuffle(u.words.map((w, i) => i)));
+
+    stage.innerHTML = `
+      <div class="game-stage">
+        <div class="game-progress">문제 ${round + 1} / ${total} · 문장 듣기</div>
+        <div class="game-prompt">${blanked}</div>
+        <button class="big-listen" id="replay">🔊 다시 듣기</button>
+        <div class="game-choices" id="choices"></div>
+        <div class="feedback" id="fb">&nbsp;</div>
+      </div>`;
+
+    on($("replay"), () => playOne(sKey, null));
+
+    const box = $("choices");
+    order.forEach(i => {
+      const w = u.words[i];
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "choice";
+      card.setAttribute("aria-label", w.word);
+      card.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg><div class="nm">${w.word}</div>`;
+      on(card, () => {
+        if (gstate.locked) return;
+        const fb = $("fb");
+        if (i === kw.i) {
+          gstate.locked = true;
+          card.classList.add("correct", "bounce");
+          const pr = stage.querySelector(".game-prompt");
+          if (pr) pr.innerHTML = `${sentenceHtml(u, en)}<span class="sent-ko">${sent.ko}</span>`;
+          if (fb) { fb.textContent = "딩동댕! 맞았어요 ⭐"; fb.style.color = "var(--mint)"; }
+          if (round + 1 >= total) playSfx("yay"); else playSfx("chime");
+          setTimeout(() => {
+            gstate.round++;
+            gstate.locked = false;
+            gstate.leftOrder = null;
+            if (gstate.round >= total) finishGame(u);
+            else if (activeTab === "game" && document.body.contains(stage)) renderTreeQuiz(u, stage, false);
+          }, 1200);
+        } else {
+          card.classList.add("wrong");
+          if (fb) { fb.textContent = "다시 들어 볼까요?"; fb.style.color = "#FF6B6B"; }
+          playSfx("boing");
+          setTimeout(() => card.classList.remove("wrong"), 420);
+        }
+      });
+      box.appendChild(card);
+    });
+  } else {
+    const items = gstate.leftOrder || (gstate.leftOrder = (() => {
+      const list = [
+        { en: u.sentences[0].en, ok: sIdx === 0 },
+        { en: u.sentences[1].en, ok: sIdx === 1 }
+      ];
+      const other = LESSONS[(LESSONS.indexOf(u) + 11) % LESSONS.length];
+      let d = other.sentences[0].en;
+      if (list.some(x => x.en === d)) d = other.sentences[1].en;
+      if (list.some(x => x.en === d)) d = "I see a big yellow bus.";
+      list.push({ en: d, ok: false });
+      return shuffle(list);
+    })());
+
+    stage.innerHTML = `
+      <div class="game-stage">
+        <div class="game-progress">문제 ${round + 1} / ${total} · 문장 카드 찾기</div>
+        <div class="game-prompt">들은 문장을 찾아 눌러요</div>
+        <button class="big-listen" id="replay">🔊 다시 듣기</button>
+        <div class="game-choices sent-list" id="choices"></div>
+        <div class="feedback" id="fb">&nbsp;</div>
+      </div>`;
+
+    on($("replay"), () => playOne(sKey, null));
+
+    const box = $("choices");
+    items.forEach(it => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "choice sent-choice";
+      card.setAttribute("aria-label", it.en);
+      card.innerHTML = `<div class="nm">${it.en}</div>`;
+      on(card, () => {
+        if (gstate.locked) return;
+        const fb = $("fb");
+        if (it.ok) {
+          gstate.locked = true;
+          card.classList.add("correct", "bounce");
+          if (fb) { fb.textContent = "딩동댕! 맞았어요 ⭐"; fb.style.color = "var(--mint)"; }
+          if (round + 1 >= total) playSfx("yay"); else playSfx("chime");
+          setTimeout(() => {
+            gstate.round++;
+            gstate.locked = false;
+            gstate.leftOrder = null;
+            if (gstate.round >= total) finishGame(u);
+            else if (activeTab === "game" && document.body.contains(stage)) renderTreeQuiz(u, stage, false);
+          }, 1000);
+        } else {
+          card.classList.add("wrong");
+          if (fb) { fb.textContent = "다시 들어 볼까요?"; fb.style.color = "#FF6B6B"; }
+          playSfx("boing");
+          setTimeout(() => card.classList.remove("wrong"), 420);
+        }
+      });
+      box.appendChild(card);
+    });
+  }
+
+  if (inGesture) playOne(sKey, null);
+  else setTimeout(() => {
+    if (activeTab === "game" && document.body.contains(stage) && !gstate.locked) playVoice(sKey);
+  }, 320);
+}
+
+/* 2-2) 그림-단어 짝맞추기 (홀수 날) --------------------------------------- */
 function renderMatch(u, stage, inGesture) {
-  if (gstate.matched.length === u.words.length) { finishGame(u); return; }
-  const left = gstate.leftOrder || (gstate.leftOrder = shuffle(u.words.map((w, i) => i)));
-  const right = gstate.rightOrder || (gstate.rightOrder = shuffle(u.words.map((w, i) => i)));
+  const pairs = buildPairs(u);
+  const total = pairs.length;
+  if (gstate.matched.length >= total) { finishGame(u); return; }
+  const byId = id => pairs.find(p => p.id === id);
+  const left = gstate.leftOrder || (gstate.leftOrder = shuffle(pairs.map(p => p.id)));
+  const right = gstate.rightOrder || (gstate.rightOrder = shuffle(pairs.map(p => p.id)));
+  const prompt = curLevel === "tree" ? "그림과 문장을 짝지어요"
+    : curLevel === "sprout" ? "그림과 첫소리 낱말을 짝지어요" : "그림과 낱말을 짝지어요";
 
   stage.innerHTML = `
     <div class="game-stage">
-      <div class="game-prompt">그림과 낱말을 짝지어요</div>
-      <div class="game-progress">${gstate.matched.length} / ${u.words.length} 짝 완성</div>
+      <div class="game-prompt">${prompt}</div>
+      <div class="game-progress">${gstate.matched.length} / ${total} 짝 완성</div>
       <div class="match-grid">
         <div class="match-col" id="leftCol"></div>
         <div class="match-col" id="rightCol"></div>
@@ -942,45 +1269,46 @@ function renderMatch(u, stage, inGesture) {
 
   const leftCol = $("leftCol"), rightCol = $("rightCol");
 
-  left.forEach(i => {
-    const w = u.words[i];
+  left.forEach(id => {
+    const p = byId(id);
     const c = document.createElement("button");
     c.type = "button";
-    c.className = "m-card pic" + (gstate.matched.indexOf(i) >= 0 ? " matched" : "");
-    c.dataset.i = i;
+    c.className = "m-card pic" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
+    c.dataset.i = id;
     c.dataset.side = "pic";
-    c.setAttribute("aria-label", w.ko);
-    c.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg><span class="ko">${w.ko}</span>`;
+    c.setAttribute("aria-label", p.kind === "scene" ? `그림 ${p.k + 1}` : u.words[p.i].ko);
+    c.innerHTML = leftCardHtml(u, p);
     on(c, () => {
-      if (gstate.matched.indexOf(i) >= 0) return;
+      if (gstate.matched.indexOf(id) >= 0) return;
+      if (curLevel === "sprout" && p.kind === "word") playVoice(p.audio);   // 첫소리 힌트
       if (gstate.sel && gstate.sel.side === "word") {
         const j = gstate.sel.i;
-        if (j === i) return complete(i);
+        if (j === id) return complete(id);
         return miss(c);
       }
-      gstate.sel = { side: "pic", i };
+      gstate.sel = { side: "pic", i: id };
       refreshSel();
     });
     leftCol.appendChild(c);
   });
 
-  right.forEach(i => {
-    const w = u.words[i];
+  right.forEach(id => {
+    const p = byId(id);
     const c = document.createElement("button");
     c.type = "button";
-    c.className = "m-card" + (gstate.matched.indexOf(i) >= 0 ? " matched" : "");
-    c.dataset.i = i;
+    c.className = "m-card" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
+    c.dataset.i = id;
     c.dataset.side = "word";
-    c.setAttribute("aria-label", w.word);
-    c.innerHTML = `<span class="word">${wordHtml(u, w)}</span>`;
+    c.setAttribute("aria-label", p.kind === "scene" ? u.sentences[p.k].en : (curLevel === "sprout" ? `${u.words[p.i].first}로 시작하는 낱말` : u.words[p.i].word));
+    c.innerHTML = rightCardHtml(u, p);
     on(c, () => {
-      if (gstate.matched.indexOf(i) >= 0) return;
+      if (gstate.matched.indexOf(id) >= 0) return;
       if (gstate.sel && gstate.sel.side === "pic") {
         const j = gstate.sel.i;
-        if (j === i) return complete(i);
+        if (j === id) return complete(id);
         return miss(c);
       }
-      gstate.sel = { side: "word", i };
+      gstate.sel = { side: "word", i: id };
       refreshSel();
     });
     rightCol.appendChild(c);
@@ -1006,18 +1334,321 @@ function renderMatch(u, stage, inGesture) {
   }
 
   function complete(i) {
-    const last = gstate.matched.length + 1 >= u.words.length;
+    const p = byId(i);
+    const last = gstate.matched.length + 1 >= total;
     gstate.matched.push(i);
     gstate.sel = null;
+    stage.querySelectorAll(".m-card").forEach(el => {
+      if (Number(el.dataset.i) !== i) return;
+      el.classList.remove("sel");
+      el.classList.add("matched");
+      if (el.dataset.side === "word" && curLevel === "sprout" && p.kind === "word") {
+        el.innerHTML = `<span class="word">${wordHtml(u, u.words[p.i])}</span>`;
+      }
+    });
     const fb = $("fb");
     if (fb) { fb.textContent = last ? "짝! 다 맞췄어요 🎉" : "짝! 맞았어요 👏"; fb.style.color = "var(--mint)"; }
     if (last) playSfx("yay");
-    else playOne(clipKeyOf(i), null, () => playSfx("chime"));
+    else playOne(p.audio, null, () => playSfx("chime"));
     setTimeout(() => {
-      if (gstate.matched.length >= u.words.length) finishGame(u);
+      if (gstate.matched.length >= total) finishGame(u);
       else if (activeTab === "game" && $("gameStage")) renderMatch(u, $("gameStage"), false);
     }, 1150);
   }
+}
+
+/* 2-2b) 고무줄 선긋기 (짝수 날) --------------------------------------------
+   왼쪽 그림에서 오른쪽 낱말로 고무줄을 꾹 끌어서 잇거나(pointer drag),
+   왼쪽 → 오른쪽 차례로 눌러서(tap-tap) 이어요. 틀리면 고무줄이 튕겨 돌아와요. */
+function renderLine(u, stage, inGesture) {
+  const pairs = buildPairs(u);
+  const total = pairs.length;
+  if (gstate.matched.length >= total) { finishGame(u); return; }
+  const byId = id => pairs.find(p => p.id === id);
+  const leftOrder = gstate.leftOrder || (gstate.leftOrder = shuffle(pairs.map(p => p.id)));
+  const rightOrder = gstate.rightOrder || (gstate.rightOrder = shuffle(pairs.map(p => p.id)));
+  const prompt = curLevel === "tree" ? "그림과 문장을 고무줄로 이어요"
+    : curLevel === "sprout" ? "그림과 첫소리 낱말을 고무줄로 이어요" : "그림과 낱말을 고무줄로 이어요";
+
+  stage.innerHTML = `
+    <div class="game-stage">
+      <div class="game-prompt">${prompt}</div>
+      <div class="game-progress">${gstate.matched.length} / ${total} 짝 완성</div>
+      <div class="line-board" id="lineBoard">
+        <div class="match-grid line-grid">
+          <div class="match-col left" id="leftCol"></div>
+          <div class="match-col right" id="rightCol"></div>
+        </div>
+        <svg class="line-svg" id="lineSvg" aria-hidden="true"></svg>
+      </div>
+      <div class="feedback" id="fb">&nbsp;</div>
+      <div class="line-hint">고무줄을 꾹 끌어서 잇거나, 왼쪽 → 오른쪽 차례로 눌러도 돼요</div>
+    </div>`;
+
+  const board = $("lineBoard"), svg = $("lineSvg"), fb = $("fb");
+  const leftCol = $("leftCol"), rightCol = $("rightCol");
+  const leftEls = {}, rightEls = {};
+  let geom = {};
+
+  leftOrder.forEach(id => {
+    const p = byId(id);
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "m-card pic" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
+    c.dataset.pid = id;
+    c.dataset.side = "left";
+    c.setAttribute("aria-label", p.kind === "scene" ? `그림 ${p.k + 1}` : u.words[p.i].ko);
+    c.innerHTML = leftCardHtml(u, p) + `<span class="link-dot"></span>`;
+    leftEls[id] = c;
+    leftCol.appendChild(c);
+  });
+  rightOrder.forEach(id => {
+    const p = byId(id);
+    const c = document.createElement("button");
+    c.type = "button";
+    c.className = "m-card" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
+    c.dataset.pid = id;
+    c.dataset.side = "right";
+    c.setAttribute("aria-label", p.kind === "scene" ? u.sentences[p.k].en : (curLevel === "sprout" ? `${u.words[p.i].first}로 시작하는 낱말` : u.words[p.i].word));
+    c.innerHTML = rightCardHtml(u, p) + `<span class="link-dot"></span>`;
+    rightEls[id] = c;
+    rightCol.appendChild(c);
+  });
+
+  let press = null, drag = null, sel = null, anim = null, busy = false, raf = 0, alive = true;
+  const otherSide = s => (s === "left" ? "right" : "left");
+
+  function measure() {
+    const br = board.getBoundingClientRect();
+    geom = {};
+    pairs.forEach(p => {
+      const le = leftEls[p.id], re = rightEls[p.id];
+      if (!le || !re) return;
+      const a = le.getBoundingClientRect(), b = re.getBoundingClientRect();
+      geom[p.id] = {
+        lx: a.right - br.left, ly: a.top + a.height / 2 - br.top,
+        rx: b.left - br.left, ry: b.top + b.height / 2 - br.top
+      };
+    });
+  }
+  function anchorOf(side, id) {
+    const g = geom[id];
+    if (!g) return { x: 0, y: 0 };
+    return side === "left" ? { x: g.lx, y: g.ly } : { x: g.rx, y: g.ry };
+  }
+  function localPoint(ev) {
+    const br = board.getBoundingClientRect();
+    return { x: ev.clientX - br.left, y: ev.clientY - br.top };
+  }
+  /* 처진 고무줄 곡선 (sag 만큼 아래로 늘어져요) */
+  function curvePath(x1, y1, x2, y2, sag) {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+    const off = Math.min(len * sag, 34);
+    const cx = mx - (dy / len) * off, cy = my + (dx / len) * off;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+
+  function paint() {
+    if (!alive || !svg.isConnected) return;
+    let h = "";
+    gstate.matched.forEach(id => {
+      const g = geom[id]; if (!g) return;
+      const d = curvePath(g.lx, g.ly, g.rx, g.ry, 0.08);
+      h += `<path class="line-halo" d="${d}"/><path class="line-done" d="${d}"/>`
+        + `<circle class="line-knot" cx="${g.lx}" cy="${g.ly}" r="4.5"/><circle class="line-knot" cx="${g.rx}" cy="${g.ry}" r="4.5"/>`;
+    });
+    if (drag) {
+      const g = geom[drag.pid];
+      if (g) {
+        const sx = drag.side === "left" ? g.lx : g.rx, sy = drag.side === "left" ? g.ly : g.ry;
+        const d = curvePath(sx, sy, drag.cx, drag.cy, 0.10);
+        h += `<path class="line-halo" d="${d}"/><path class="line-pull" d="${d}"/>`
+          + `<circle class="line-tip" cx="${drag.cx}" cy="${drag.cy}" r="7"/>`;
+      }
+    } else if (anim) {
+      const g = geom[anim.pid];
+      if (g) {
+        const sx = anim.side === "left" ? g.lx : g.rx, sy = anim.side === "left" ? g.ly : g.ry;
+        const d = curvePath(sx, sy, anim.cx, anim.cy, 0.08);
+        h += `<path class="line-halo" d="${d}"/><path class="${anim.kind === "bounce" ? "line-spring" : "line-pull"}" d="${d}"/>`
+          + `<circle class="line-tip" cx="${anim.cx}" cy="${anim.cy}" r="7"/>`;
+      }
+    } else if (sel) {
+      const g = geom[sel.pid];
+      if (g) {
+        const sx = sel.side === "left" ? g.lx : g.rx, sy = sel.side === "left" ? g.ly : g.ry;
+        const dir = sel.side === "left" ? 1 : -1;
+        const d = curvePath(sx, sy, sx + dir * 26, sy + 10, 0.3);
+        h += `<path class="line-halo" d="${d}"/><path class="line-stub" d="${d}"/>`
+          + `<circle class="line-tip pulse" cx="${sx + dir * 26}" cy="${sy + 10}" r="7"/>`;
+      }
+    }
+    svg.innerHTML = h;
+  }
+
+  function startLoop() { if (!raf && alive) raf = requestAnimationFrame(loop); }
+  function loop(ts) {
+    raf = 0;
+    if (!alive || !svg.isConnected) return;
+    let need = false;
+    if (drag) {
+      drag.cx += (drag.tx - drag.cx) * 0.42;      // 살짝 늦게 따라와서 고무줄처럼 늘어나요
+      drag.cy += (drag.ty - drag.cy) * 0.42;
+      if (Math.hypot(drag.tx - drag.cx, drag.ty - drag.cy) > 0.4) need = true;
+      paint();
+    }
+    if (anim) {
+      const t = Math.min(1, (ts - anim.t0) / anim.dur);
+      if (anim.kind === "bounce") {
+        const k = Math.pow(2, -7 * t) * Math.cos(t * Math.PI * 4.5);   // 튕기며 제자리로
+        anim.cx = anim.ax + (anim.fx - anim.ax) * k;
+        anim.cy = anim.ay + (anim.fy - anim.ay) * k;
+        if (t >= 1) { anim = null; busy = false; } else need = true;
+      } else if (anim.kind === "snap") {
+        const c1 = 1.70158, c3 = c1 + 1;
+        const e = 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);   // easeOutBack
+        anim.cx = anim.ax + (anim.tx - anim.ax) * e;
+        anim.cy = anim.ay + (anim.ty - anim.ay) * e;
+        if (t >= 1) { const a = anim; anim = null; commitMatch(a.pid); } else need = true;
+      }
+      paint();
+    }
+    if (need) startLoop();
+  }
+
+  function commitMatch(pid) {
+    const p = byId(pid);
+    const last = gstate.matched.length + 1 >= total;
+    if (gstate.matched.indexOf(pid) < 0) gstate.matched.push(pid);
+    anim = null;
+    drag = null;
+    sel = null;
+    const le = leftEls[pid], re = rightEls[pid];
+    [le, re].forEach(el => { if (el) { el.classList.remove("sel", "miss"); el.classList.add("matched", "snap"); } });
+    if (re && curLevel === "sprout" && p.kind === "word") {
+      re.innerHTML = `<span class="word">${wordHtml(u, u.words[p.i])}</span><span class="link-dot"></span>`;
+    }
+    if (fb) { fb.textContent = last ? "짝! 다 맞췄어요 🎉" : "짝! 맞았어요 👏"; fb.style.color = "var(--mint)"; }
+    playSfx(last ? "yay" : "chime");
+    if (!last) setTimeout(() => { if (alive) playVoice(p.audio); }, 240);
+    paint();
+    setTimeout(() => {
+      if (gstate.matched.length >= total) finishGame(u);
+      else if (alive && activeTab === "game" && $("gameStage")) renderLine(u, $("gameStage"), false);
+    }, 1250);
+  }
+
+  function evaluate(startId, startSide, targetId, fromPt) {
+    busy = true;
+    sel = null;
+    drag = null;
+    const startA = anchorOf(startSide, startId);
+    if (startId === targetId) {
+      const endA = anchorOf(otherSide(startSide), startId);
+      const from = fromPt || endA;
+      if (Math.hypot(from.x - endA.x, from.y - endA.y) < 3) {
+        anim = null;
+        commitMatch(startId);
+      } else {
+        anim = { kind: "snap", pid: startId, side: startSide, ax: startA.x, ay: startA.y,
+                 fx: from.x, fy: from.y, tx: endA.x, ty: endA.y, cx: from.x, cy: from.y,
+                 t0: performance.now(), dur: 280 };
+        paint();
+        startLoop();
+      }
+    } else {
+      const other = otherSide(startSide);
+      const from = fromPt || anchorOf(other, targetId);
+      const targetEl = other === "right" ? rightEls[targetId] : leftEls[targetId];
+      if (targetEl) {
+        targetEl.classList.add("miss");
+        setTimeout(() => targetEl.classList.remove("miss"), 420);
+      }
+      if (fb) { fb.textContent = "음~ 다시 한번 볼까요?"; fb.style.color = "#FF6B6B"; }
+      playSfx("boing");
+      anim = { kind: "bounce", pid: startId, side: startSide, ax: startA.x, ay: startA.y,
+               fx: from.x, fy: from.y, cx: from.x, cy: from.y, t0: performance.now(), dur: 430 };
+      paint();
+      startLoop();
+    }
+  }
+
+  board.addEventListener("pointerdown", ev => {
+    if (busy || !alive) return;
+    const card = ev.target && ev.target.closest ? ev.target.closest(".m-card") : null;
+    if (!card || !board.contains(card)) return;
+    const pid = Number(card.dataset.pid), side = card.dataset.side;
+    if (gstate.matched.indexOf(pid) >= 0) return;
+    ev.preventDefault();
+    unlockNow();
+    measure();
+    const pt = localPoint(ev);
+    const a = anchorOf(side, pid);
+    press = { pid, side, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, moved: false, prevSel: sel };
+    drag = { pid, side, tx: pt.x, ty: pt.y, cx: a.x, cy: a.y };
+    anim = null;
+    try { board.setPointerCapture(ev.pointerId); } catch (e) {}
+    const p = byId(pid);
+    if (curLevel === "sprout" && side === "left" && p && p.kind === "word") playVoice(p.audio);
+    paint();
+    startLoop();
+  });
+
+  board.addEventListener("pointermove", ev => {
+    if (!press || ev.pointerId !== press.id || !drag) return;
+    if (!press.moved && Math.hypot(ev.clientX - press.x0, ev.clientY - press.y0) > 10) press.moved = true;
+    const pt = localPoint(ev);
+    drag.tx = pt.x; drag.ty = pt.y;
+    startLoop();
+  });
+
+  function endPress(ev, cancelled) {
+    if (!press || (ev && ev.pointerId !== press.id)) return;
+    const p = press;
+    press = null;
+    try { board.releasePointerCapture(p.id); } catch (e) {}
+    const moved = p.moved || (ev && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) > 10);
+    const d = drag;
+    drag = null;
+    if (moved && !cancelled && ev) {
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const tgt = el && el.closest ? el.closest(".m-card") : null;
+      if (tgt && board.contains(tgt) && tgt.dataset.side !== p.side && gstate.matched.indexOf(Number(tgt.dataset.pid)) < 0) {
+        evaluate(p.pid, p.side, Number(tgt.dataset.pid), d ? { x: d.cx, y: d.cy } : null);
+      } else {
+        // 허공에서 손을 뗐어요 → 고무줄이 튕겨 돌아와요
+        const a = anchorOf(p.side, p.pid);
+        const from = d ? { x: d.cx, y: d.cy } : a;
+        busy = true;
+        anim = { kind: "bounce", pid: p.pid, side: p.side, ax: a.x, ay: a.y,
+                 fx: from.x, fy: from.y, cx: from.x, cy: from.y, t0: performance.now(), dur: 430 };
+        paint();
+        startLoop();
+      }
+    } else if (cancelled) {
+      sel = null;
+      paint();
+    } else {
+      // 탭: 왼쪽 → 오른쪽 차례로 눌러서 잇기
+      const prev = p.prevSel;
+      if (prev && prev.side !== p.side) {
+        sel = null;
+        evaluate(prev.pid, prev.side, p.pid, null);
+      } else if (prev && prev.pid === p.pid) {
+        sel = null;
+        paint();
+      } else {
+        sel = { pid: p.pid, side: p.side };
+        paint();
+      }
+    }
+  }
+  board.addEventListener("pointerup", ev => endPress(ev, false));
+  board.addEventListener("pointercancel", ev => endPress(ev, true));
+
+  measure();
+  paint();
 }
 
 /* 2-3) 글자 풍선 터뜨리기 -------------------------------------------------- */
@@ -1175,6 +1806,18 @@ document.querySelectorAll(".step-tab").forEach(tab => {
     activeTab = tab.dataset.tab;
     SS.set("activeTab", activeTab);
     renderAll(true);
+  });
+});
+
+document.querySelectorAll(".level-btn").forEach(btn => {
+  on(btn, () => {
+    const lv = btn.dataset.level;
+    if (!LEVELS.some(l => l.id === lv) || lv === curLevel) return;
+    stopAudio();
+    curLevel = lv;
+    LS.set("phonics_level", lv);
+    resetGameState();
+    renderAll(false);
   });
 });
 on($("stampPill"), () => {
