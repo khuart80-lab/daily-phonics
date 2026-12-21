@@ -265,7 +265,7 @@
   .m-card.pic svg.scene-svg { max-width: 100%; }
   .m-card { position: relative; }
   .m-card .link-dot {
-    position: absolute; top: 50%; width: 15px; height: 15px; border-radius: 50%; transform: translateY(-50%);
+    position: absolute; top: 50%; width: 17px; height: 17px; border-radius: 50%; transform: translateY(-50%);
     background: var(--surface); border: 3px solid var(--unit-color, var(--accent)); pointer-events: none; z-index: 2;
   }
   .match-col.left .link-dot { right: -9px; }
@@ -293,6 +293,103 @@
   .line-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .m-card.snap { animation: snapPop .38s ease; }
   @keyframes snapPop { 0% { transform: scale(1) } 45% { transform: scale(1.05) } 100% { transform: scale(1) } }
+  /* [수정] 선긋기: 동그라미 정조준 없이 카드 전체가 판정 영역, 끌고 있는 후보 카드는 반짝 강조 */
+  .line-board .m-card { transition: transform .12s ease, border-color .12s ease, background .12s ease, box-shadow .12s ease; }
+  .line-board .m-card.hover-target {
+    border-color: var(--mint); background: rgba(46,196,182,.13);
+    box-shadow: 0 0 0 3px rgba(46,196,182,.30); transform: scale(1.04);
+  }
+
+  /* 3일 주기: 카드 뒤집기 (2×3 그리드 · 3D 회전) */
+  .flip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin: 6px 0 2px; }
+  @media (min-width: 560px) { .flip-grid { grid-template-columns: repeat(3, 1fr); } }
+  .flip-card {
+    height: 138px; padding: 0; border: none; background: transparent; cursor: pointer; min-width: 0;
+    perspective: 800px; -webkit-perspective: 800px; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  .flip-card * { pointer-events: none; }
+  .flip-card.miss { animation: shake .3s ease; }
+  .flip-inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+    transition: transform .42s cubic-bezier(.2,.7,.3,1.15);
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute; inset: 0; border-radius: 18px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 1px; padding: 6px 5px; overflow: hidden;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  }
+  .flip-face.back {
+    background: linear-gradient(150deg, var(--unit-soft, #FFF0F0), var(--surface));
+    border: 2.5px solid var(--border);
+  }
+  .flip-face.back .qmark {
+    font-family: Jua, sans-serif; font-size: 38px; line-height: 1; color: var(--unit-color, var(--accent));
+    width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface); border: 2.5px dashed var(--unit-color, var(--accent));
+  }
+  .flip-face.back .chick { position: absolute; top: 7px; right: 9px; font-size: 16px; line-height: 1; }
+  .flip-face.front {
+    transform: rotateY(180deg); -webkit-transform: rotateY(180deg);
+    background: linear-gradient(180deg, #FFFAF0 0%, var(--bg) 100%);
+    border: 2.5px solid #F3E4CC;
+  }
+  .flip-face.front svg { width: 72%; height: auto; max-height: 96px; display: block; margin: 0 auto; }
+  .flip-face.front svg.scene-svg { width: 100%; max-height: 124px; }
+  .flip-face.front .fko { font-family: Jua, sans-serif; font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .flip-face.front .word { font-family: Jua, sans-serif; font-size: clamp(19px, 5.8vw, 25px); display: block; text-align: center; }
+  .flip-face.front .word .hl { color: var(--unit-color, var(--accent)); }
+  .flip-face.front .ko { font-size: 11.5px; color: var(--muted); display: block; text-align: center; margin-top: 2px; }
+  .flip-face.front .sent { font-family: Jua, sans-serif; font-size: 15px; line-height: 1.28; text-align: center; padding: 0 3px; }
+  .flip-card.matched .flip-face.front {
+    border-color: var(--mint); background: rgba(46,196,182,.16); box-shadow: 0 0 0 2px rgba(46,196,182,.28);
+  }
+  .flip-card.matched .flip-face.front::after {
+    content: "✓"; position: absolute; top: 6px; right: 7px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--mint); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center;
+    font-family: Pretendard, sans-serif;
+  }
+  .flip-card.miss .flip-face.front { border-color: #FF6B6B; }
+
+  /* 새싹: 알파벳 채우기 (빈칸을 하나씩 눌러 단어 완성) */
+  .game-stage.builder .game-prompt { font-size: clamp(17px, 4.9vw, 20px); }
+  .builder-pic {
+    display: block; margin: 2px auto 0; padding: 6px; width: min(184px, 60%); border-radius: 22px;
+    border: 2.5px solid #F3E4CC; background: linear-gradient(180deg, #FFFAF0 0%, var(--bg) 100%);
+    cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  }
+  .builder-pic * { pointer-events: none; }
+  .builder-pic svg { width: 100%; height: auto; display: block; }
+  .builder-pic:active { transform: scale(.96); }
+  .builder-ko { font-family: Jua, sans-serif; font-size: 18px; margin: 6px 0 0; }
+  .builder-hint { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+  .builder-slots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px 3px; margin: 10px 0 2px; }
+  .bslot {
+    width: clamp(25px, 7.4vw, 44px); height: 46px; padding: 0; border-radius: 12px; border: 2.5px dashed var(--border);
+    background: var(--bg); color: var(--text); font-family: Jua, sans-serif; font-size: clamp(18px, 5.6vw, 26px);
+    line-height: 1; display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+  }
+  .bslot.filled { border-style: solid; border-color: var(--unit-color, var(--accent)); background: var(--unit-soft, #FFF0F0); color: var(--unit-color, var(--accent)); animation: slotPop .28s ease; }
+  .bslot.hint { border-color: var(--border); background: var(--surface-soft); color: var(--muted); }
+  .bslot.nextcue { animation: slotCue .5s ease; }
+  .bslot.done-all { border-color: var(--mint); background: rgba(46,196,182,.16); }
+  .bslot-space { width: 10px; height: 46px; }
+  @keyframes slotPop { 0% { transform: scale(.72) } 60% { transform: scale(1.12) } 100% { transform: scale(1) } }
+  @keyframes slotCue { 0%,100% { transform: scale(1) } 50% { transform: scale(1.12); border-color: var(--unit-color, var(--accent)); } }
+  .builder-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 10px 0 2px; }
+  .ltile {
+    min-width: 46px; height: 48px; padding: 0 8px; border-radius: 14px; border: 2.5px solid #F3E4CC;
+    background: linear-gradient(180deg, #FFFDF5 0%, var(--bg) 100%); color: var(--text);
+    font-family: Jua, sans-serif; font-size: 24px; line-height: 1; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(70,50,15,.08); touch-action: manipulation;
+    -webkit-user-select: none; user-select: none;
+  }
+  .ltile:active { transform: translateY(2px); }
+  .ltile.used { visibility: hidden; pointer-events: none; }
+  .ltile.wrong { border-color: #FF6B6B; animation: shake .3s ease; }
   /* 나무: 문장 빈칸·문장 카드 */
   .blank { display: inline-block; min-width: 2.4em; border-bottom: 2.5px dashed var(--unit-color, var(--accent)); color: var(--unit-color, var(--accent)); }
   .sent-ko { display: block; font-family: Pretendard, sans-serif; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
@@ -497,8 +594,16 @@ function readLevel() {
 }
 let curLevel = readLevel();
 
-/* 홀수 날 = 짝맞추기(match) / 짝수 날 = 고무줄 선긋기(line). 완료 키는 둘 다 gamewin_${id}_match */
-function isLineDay(u) { return !!(u && u.day % 2 === 0); }
+/* 3일 주기 교차: (day-1) % 3 → 0 짝맞추기(match) · 1 고무줄 선긋기(line) · 2 카드 뒤집기(flip).
+   세 게임 모두 완료 키는 gamewin_${id}_match 하나를 함께 써서 기존 기록·도장과 100% 호환돼요.
+   🌿 새싹 단계는 2번째 게임 칸을 '✏️ 글자 채우기'(알파벳 조각으로 단어 완성)로 써요. */
+const ROT_GAMES = ["match", "line", "flip"];
+const ROT_INFO = {
+  match: { ic: "🧩", label: "짝맞추기",   short: "짝맞추기" },
+  line:  { ic: "🪢", label: "선긋기",     short: "고무줄 선긋기" },
+  flip:  { ic: "🃏", label: "카드 뒤집기", short: "카드 뒤집기" }
+};
+function rotGame(u) { return ROT_GAMES[u ? (((u.day - 1) % 3) + 3) % 3 : 0]; }
 
 const MODES = [
   { id: "listen",  ic: "🔊", label: "소리 찾기", short: "소리 듣고 찾기" },
@@ -507,7 +612,11 @@ const MODES = [
 ];
 function modeInfo(id, u) {
   const m = MODES.find(x => x.id === id) || MODES[0];
-  if (id === "match" && u && isLineDay(u)) return { id: "match", ic: "🪢", label: "고무줄 선긋기", pill: "선긋기", short: "고무줄 선긋기" };
+  if (id === "match" && u) {
+    if (curLevel === "sprout") return { id: "match", ic: "✏️", label: "글자 채우기", short: "글자 채우기" };
+    const r = ROT_INFO[rotGame(u)];
+    return { id: "match", ic: r.ic, label: r.label, short: r.short };
+  }
   return m;
 }
 
@@ -925,27 +1034,39 @@ function renderListen(u, p) {
 }
 
 /* ----------------------------------------------------------------- 2) game */
-let gstate = { key: "", round: 0, locked: false, sel: null, matched: [], rightOrder: null, leftOrder: null, bubbles: null, popped: [], finished: false };
+function freshGameState(key) {
+  return { key: key || "", round: 0, locked: false, sel: null, matched: [], rightOrder: null, leftOrder: null,
+           bubbles: null, popped: [], finished: false,
+           flipOrder: null, flipOpen: [], flipToken: 0, build: null };
+}
+let gstate = freshGameState("");
 
 function ensureGameState(u) {
   const k = u.id + "|" + gameMode;
-  if (gstate.key !== k) {
-    gstate = { key: k, round: 0, locked: false, sel: null, matched: [], rightOrder: null, leftOrder: null, bubbles: null, popped: [], finished: false };
-  }
+  if (gstate.key !== k) gstate = freshGameState(k);
 }
 function resetGameState() {
-  gstate = { key: "", round: 0, locked: false, sel: null, matched: [], rightOrder: null, leftOrder: null, bubbles: null, popped: [], finished: false };
+  gstate = freshGameState("");
 }
 
+function modePillsHtml(u) {
+  return MODES.map(m => {
+    const mi = modeInfo(m.id, u);
+    return `<button class="mode-pill${m.id === gameMode ? " active" : ""}${isGameWin(u.id, m.id) ? " won" : ""}" data-mode="${m.id}">
+        <span class="ic">${mi.ic}</span><span>${mi.label}</span></button>`;
+  }).join("");
+}
 function renderGame(u, p, inGesture) {
   ensureGameState(u);
   const won = MODES.filter(m => isGameWin(u.id, m.id)).length;
+  const gameSub = curLevel === "sprout"
+    ? "게임 3가지 중 하나를 골라요. ✏️ 글자 채우기로 오늘의 낱말을 완성해요!"
+    : "게임 3가지 중 하나를 골라요. 짝맞추기 → 선긋기 → 카드 뒤집기가 3일마다 돌아가요!";
   p.innerHTML = `
     <h2 class="sec-title">🎮 오늘의 게임</h2>
-    <p class="sec-sub">게임 3가지 중 하나를 골라요. 하나만 끝내도 게임 미션 완료!</p>
+    <p class="sec-sub">${gameSub}</p>
     <div class="mode-bar" id="modeBar">
-      ${MODES.map(m => `<button class="mode-pill${m.id === gameMode ? " active" : ""}${isGameWin(u.id, m.id) ? " won" : ""}" data-mode="${m.id}">
-        <span class="ic">${m.ic}</span><span>${m.id === "match" && isLineDay(u) ? "선긋기" : m.label}</span></button>`).join("")}
+      ${modePillsHtml(u)}
     </div>
     <div id="gameStage"></div>
     <div class="game-note">오늘 클리어한 게임 ${won} / 3${won === 3 ? " — 전부 해냈어요! 🏅" : ""}</div>`;
@@ -966,7 +1087,13 @@ function renderGame(u, p, inGesture) {
 
   const stage = $("gameStage");
   if (gstate.finished) return renderGameWin(u, stage);
-  if (gameMode === "match") return isLineDay(u) ? renderLine(u, stage, inGesture) : renderMatch(u, stage, inGesture);
+  if (gameMode === "match") {
+    if (curLevel === "sprout") return renderBuilder(u, stage, inGesture);   // 새싹: ✏️ 글자 채우기
+    const g = rotGame(u);                                                  // 씨앗·나무: 3일 주기
+    if (g === "line") return renderLine(u, stage, inGesture);
+    if (g === "flip") return renderFlip(u, stage, inGesture);
+    return renderMatch(u, stage, inGesture);
+  }
   if (gameMode === "balloon") return renderBalloon(u, stage, inGesture);
   return renderListenGame(u, stage, inGesture);
 }
@@ -1047,11 +1174,7 @@ function rightCardHtml(u, p) {
     return `<span class="sent">${s.en}</span>`;
   }
   const w = u.words[p.i];
-  if (curLevel === "sprout") {
-    const n = Math.min(w.rest.length, 6);
-    const dots = new Array(n + 1).join("_ ").trim();
-    return `<span class="word"><span class="hl onset-big">${w.first}</span><span class="rime-dots">${dots}</span></span><span class="ko">${w.ko}</span>`;
-  }
+  /* [수정] 새싹도 'b _ _ _' 가리개 없이 낱말 전체를 또박또박 보여 줘요 (첫 글자만 색 강조) */
   return `<span class="word">${wordHtml(u, w)}</span>`;
 }
 
@@ -1256,8 +1379,7 @@ function renderMatch(u, stage, inGesture) {
   const byId = id => pairs.find(p => p.id === id);
   const left = gstate.leftOrder || (gstate.leftOrder = shuffle(pairs.map(p => p.id)));
   const right = gstate.rightOrder || (gstate.rightOrder = shuffle(pairs.map(p => p.id)));
-  const prompt = curLevel === "tree" ? "그림과 문장을 짝지어요"
-    : curLevel === "sprout" ? "그림과 첫소리 낱말을 짝지어요" : "그림과 낱말을 짝지어요";
+  const prompt = curLevel === "tree" ? "그림과 문장을 짝지어요" : "그림과 낱말을 짝지어요";
 
   stage.innerHTML = `
     <div class="game-stage">
@@ -1283,7 +1405,6 @@ function renderMatch(u, stage, inGesture) {
     c.innerHTML = leftCardHtml(u, p);
     on(c, () => {
       if (gstate.matched.indexOf(id) >= 0) return;
-      if (curLevel === "sprout" && p.kind === "word") playVoice(p.audio);   // 첫소리 힌트
       if (gstate.sel && gstate.sel.side === "word") {
         const j = gstate.sel.i;
         if (j === id) return complete(id);
@@ -1302,7 +1423,7 @@ function renderMatch(u, stage, inGesture) {
     c.className = "m-card" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
     c.dataset.i = id;
     c.dataset.side = "word";
-    c.setAttribute("aria-label", p.kind === "scene" ? u.sentences[p.k].en : (curLevel === "sprout" ? `${u.words[p.i].first}로 시작하는 낱말` : u.words[p.i].word));
+    c.setAttribute("aria-label", p.kind === "scene" ? u.sentences[p.k].en : u.words[p.i].word);
     c.innerHTML = rightCardHtml(u, p);
     on(c, () => {
       if (gstate.matched.indexOf(id) >= 0) return;
@@ -1345,9 +1466,6 @@ function renderMatch(u, stage, inGesture) {
       if (Number(el.dataset.i) !== i) return;
       el.classList.remove("sel");
       el.classList.add("matched");
-      if (el.dataset.side === "word" && curLevel === "sprout" && p.kind === "word") {
-        el.innerHTML = `<span class="word">${wordHtml(u, u.words[p.i])}</span>`;
-      }
     });
     const fb = $("fb");
     if (fb) { fb.textContent = last ? "짝! 다 맞췄어요 🎉" : "짝! 맞았어요 👏"; fb.style.color = "var(--mint)"; }
@@ -1370,8 +1488,7 @@ function renderLine(u, stage, inGesture) {
   const byId = id => pairs.find(p => p.id === id);
   const leftOrder = gstate.leftOrder || (gstate.leftOrder = shuffle(pairs.map(p => p.id)));
   const rightOrder = gstate.rightOrder || (gstate.rightOrder = shuffle(pairs.map(p => p.id)));
-  const prompt = curLevel === "tree" ? "그림과 문장을 고무줄로 이어요"
-    : curLevel === "sprout" ? "그림과 첫소리 낱말을 고무줄로 이어요" : "그림과 낱말을 고무줄로 이어요";
+  const prompt = curLevel === "tree" ? "그림과 문장을 고무줄로 이어요" : "그림과 낱말을 고무줄로 이어요";
 
   stage.innerHTML = `
     <div class="game-stage">
@@ -1385,7 +1502,7 @@ function renderLine(u, stage, inGesture) {
         <svg class="line-svg" id="lineSvg" aria-hidden="true"></svg>
       </div>
       <div class="feedback" id="fb">&nbsp;</div>
-      <div class="line-hint">고무줄을 꾹 끌어서 잇거나, 왼쪽 → 오른쪽 차례로 눌러도 돼요</div>
+      <div class="line-hint">카드 아무 데나 꾹 눌러 끌어서 반대쪽 카드 위에 놓으면 이어져요! 차례로 눌러도 돼요</div>
     </div>`;
 
   const board = $("lineBoard"), svg = $("lineSvg"), fb = $("fb");
@@ -1397,11 +1514,11 @@ function renderLine(u, stage, inGesture) {
     const p = byId(id);
     const c = document.createElement("button");
     c.type = "button";
-    c.className = "m-card pic" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
+    c.className = "m-card line-card pic" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
     c.dataset.pid = id;
     c.dataset.side = "left";
     c.setAttribute("aria-label", p.kind === "scene" ? `그림 ${p.k + 1}` : u.words[p.i].ko);
-    c.innerHTML = leftCardHtml(u, p) + `<span class="link-dot"></span>`;
+    c.innerHTML = leftCardHtml(u, p) + `<span class="link-dot line-dot" aria-hidden="true"></span>`;
     leftEls[id] = c;
     leftCol.appendChild(c);
   });
@@ -1409,17 +1526,39 @@ function renderLine(u, stage, inGesture) {
     const p = byId(id);
     const c = document.createElement("button");
     c.type = "button";
-    c.className = "m-card" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
+    c.className = "m-card line-card" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
     c.dataset.pid = id;
     c.dataset.side = "right";
-    c.setAttribute("aria-label", p.kind === "scene" ? u.sentences[p.k].en : (curLevel === "sprout" ? `${u.words[p.i].first}로 시작하는 낱말` : u.words[p.i].word));
-    c.innerHTML = rightCardHtml(u, p) + `<span class="link-dot"></span>`;
+    c.setAttribute("aria-label", p.kind === "scene" ? u.sentences[p.k].en : u.words[p.i].word);
+    c.innerHTML = rightCardHtml(u, p) + `<span class="link-dot line-dot" aria-hidden="true"></span>`;
     rightEls[id] = c;
     rightCol.appendChild(c);
   });
 
   let press = null, drag = null, sel = null, anim = null, busy = false, raf = 0, alive = true;
+  let hoverEl = null;
   const otherSide = s => (s === "left" ? "right" : "left");
+  function setHover(el) {
+    if (hoverEl === el) return;
+    if (hoverEl) hoverEl.classList.remove("hover-target");
+    hoverEl = el || null;
+    if (hoverEl) hoverEl.classList.add("hover-target");
+  }
+  /* [수정] 손가락을 뗀 자리(카드 사각형 + 8px 여유)로 짝을 판정해요.
+     동그라미를 정확히 맞히지 못해도 카드 아무 데나 놓으면 연결돼요. */
+  function hitCard(clientX, clientY, side) {
+    const els = side === "right" ? rightEls : leftEls;
+    let best = null, bestD = Infinity;
+    for (const pid in els) {
+      if (gstate.matched.indexOf(Number(pid)) >= 0) continue;
+      const r = els[pid].getBoundingClientRect();
+      const pad = 8;
+      if (clientX < r.left - pad || clientX > r.right + pad || clientY < r.top - pad || clientY > r.bottom + pad) continue;
+      const d = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2));
+      if (d < bestD) { bestD = d; best = { pid: Number(pid), el: els[pid] }; }
+    }
+    return best;
+  }
 
   function measure() {
     const br = board.getBoundingClientRect();
@@ -1529,9 +1668,6 @@ function renderLine(u, stage, inGesture) {
     sel = null;
     const le = leftEls[pid], re = rightEls[pid];
     [le, re].forEach(el => { if (el) { el.classList.remove("sel", "miss"); el.classList.add("matched", "snap"); } });
-    if (re && curLevel === "sprout" && p.kind === "word") {
-      re.innerHTML = `<span class="word">${wordHtml(u, u.words[p.i])}</span><span class="link-dot"></span>`;
-    }
     if (fb) { fb.textContent = last ? "짝! 다 맞췄어요 🎉" : "짝! 맞았어요 👏"; fb.style.color = "var(--mint)"; }
     playSfx(last ? "yay" : "chime");
     if (!last) setTimeout(() => { if (alive) playVoice(p.audio); }, 240);
@@ -1586,14 +1722,13 @@ function renderLine(u, stage, inGesture) {
     ev.preventDefault();
     unlockNow();
     measure();
+    setHover(null);
     const pt = localPoint(ev);
     const a = anchorOf(side, pid);
     press = { pid, side, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, moved: false, prevSel: sel };
     drag = { pid, side, tx: pt.x, ty: pt.y, cx: a.x, cy: a.y };
     anim = null;
     try { board.setPointerCapture(ev.pointerId); } catch (e) {}
-    const p = byId(pid);
-    if (curLevel === "sprout" && side === "left" && p && p.kind === "word") playVoice(p.audio);
     paint();
     startLoop();
   });
@@ -1603,6 +1738,11 @@ function renderLine(u, stage, inGesture) {
     if (!press.moved && Math.hypot(ev.clientX - press.x0, ev.clientY - press.y0) > 10) press.moved = true;
     const pt = localPoint(ev);
     drag.tx = pt.x; drag.ty = pt.y;
+    if (press.moved) {
+      // 끌고 있는 손가락이 반대쪽 카드 위에 오면 그 카드를 반짝 강조해요
+      const hit = hitCard(ev.clientX, ev.clientY, otherSide(press.side));
+      setHover(hit ? hit.el : null);
+    }
     startLoop();
   });
 
@@ -1610,17 +1750,19 @@ function renderLine(u, stage, inGesture) {
     if (!press || (ev && ev.pointerId !== press.id)) return;
     const p = press;
     press = null;
+    setHover(null);
     try { board.releasePointerCapture(p.id); } catch (e) {}
     const moved = p.moved || (ev && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) > 10);
     const d = drag;
     drag = null;
     if (moved && !cancelled && ev) {
-      const el = document.elementFromPoint(ev.clientX, ev.clientY);
-      const tgt = el && el.closest ? el.closest(".m-card") : null;
-      if (tgt && board.contains(tgt) && tgt.dataset.side !== p.side && gstate.matched.indexOf(Number(tgt.dataset.pid)) < 0) {
-        evaluate(p.pid, p.side, Number(tgt.dataset.pid), d ? { x: d.cx, y: d.cy } : null);
+      /* [수정] elementFromPoint 대신 카드 사각형(+8px) 안에 손가락이 있으면 그 카드로 판정해요.
+         왼쪽→오른쪽은 물론 오른쪽→왼쪽으로 끌어도 똑같이 이어져요. */
+      const hit = hitCard(ev.clientX, ev.clientY, otherSide(p.side));
+      if (hit) {
+        evaluate(p.pid, p.side, hit.pid, d ? { x: d.cx, y: d.cy } : null);
       } else {
-        // 허공에서 손을 뗐어요 → 고무줄이 튕겨 돌아와요
+        // 허공(카드 밖)에서 손을 뗐어요 → 고무줄이 튕겨 돌아와요
         const a = anchorOf(p.side, p.pid);
         const from = d ? { x: d.cx, y: d.cy } : a;
         busy = true;
@@ -1652,6 +1794,260 @@ function renderLine(u, stage, inGesture) {
 
   measure();
   paint();
+}
+
+/* 2-2c) 카드 뒤집기 (3일 주기: 3쌍 = 6장) --------------------------------
+   카드를 뒤집어 그림(장면)과 낱말(문장) 짝을 찾아요. 짝이 맞으면 민트색으로
+   빛나고 소리와 함께 그대로 열린 채 남아요. 틀리면 잠깐 보여 주고 다시 덮어요. */
+function buildFlipDeck(u) {
+  const pairs = buildPairs(u);
+  const deck = [];
+  pairs.forEach(p => {
+    deck.push({ pid: p.id, side: "pic" });
+    deck.push({ pid: p.id, side: "word" });
+  });
+  return shuffle(deck);
+}
+function renderFlip(u, stage, inGesture) {
+  const pairs = buildPairs(u);
+  const total = pairs.length;
+  if (gstate.matched.length >= total) { finishGame(u); return; }
+  const byId = id => pairs.find(p => p.id === id);
+  /* 앞선 비교(두 장을 열었던 순간)가 탭 전환 등으로 끊겼다면 깔끔하게 정리 */
+  if (gstate.flipOpen.length >= 2 || (gstate.flipOpen.length === 1 && gstate.matched.indexOf(gstate.flipOrder[gstate.flipOpen[0]].pid) >= 0)) {
+    gstate.flipOpen = [];
+    gstate.locked = false;
+  }
+  if (!gstate.flipOrder || gstate.flipOrder.length !== total * 2) gstate.flipOrder = buildFlipDeck(u);
+  if (gstate.flipOpen.length === 0) gstate.locked = false;
+  const deck = gstate.flipOrder;
+  const token = (gstate.flipToken = (gstate.flipToken || 0) + 1);
+  const prompt = curLevel === "tree" ? "카드를 뒤집어 그림과 문장을 짝지어요" : "카드를 뒤집어 그림과 낱말을 짝지어요";
+
+  stage.innerHTML = `
+    <div class="game-stage">
+      <div class="game-prompt">${prompt}</div>
+      <div class="game-progress">${gstate.matched.length} / ${total} 짝 완성</div>
+      <div class="flip-grid" id="flipGrid"></div>
+      <div class="feedback" id="fb">&nbsp;</div>
+      <div class="line-hint">카드를 눌러 뒤집고, 짝이 맞는 두 장을 찾아요!</div>
+    </div>`;
+
+  const grid = $("flipGrid"), fb = $("fb");
+  if (!grid) return;
+
+  deck.forEach((c, idx) => {
+    const pair = byId(c.pid);
+    const isMatched = gstate.matched.indexOf(c.pid) >= 0;
+    const isOpen = gstate.flipOpen.indexOf(idx) >= 0;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "flip-card" + (isMatched || isOpen ? " flipped" : "") + (isMatched ? " matched" : "");
+    btn.dataset.idx = idx;
+    btn.setAttribute("aria-label", isMatched || isOpen
+      ? (c.side === "pic" ? (pair.kind === "scene" ? "장면 그림 카드" : u.words[pair.i].ko + " 그림 카드") : (pair.kind === "scene" ? "문장 카드" : u.words[pair.i].word + " 낱말 카드"))
+      : "뒤집어 볼 카드");
+    btn.innerHTML = `
+      <div class="flip-inner">
+        <div class="flip-face back" aria-hidden="true"><span class="chick">🐣</span><span class="qmark">?</span></div>
+        <div class="flip-face front">${c.side === "pic" ? leftCardHtml(u, pair) : rightCardHtml(u, pair)}</div>
+      </div>`;
+    on(btn, () => onFlip(idx, btn));
+    grid.appendChild(btn);
+  });
+
+  function onFlip(idx, el) {
+    if (gstate.locked || gstate.finished) return;       // 틀린 짝이 덮이는 중에는 탭을 잠가요
+    if (gstate.flipToken !== token || !grid.isConnected) return;
+    const card = deck[idx];
+    if (!card) return;
+    if (gstate.matched.indexOf(card.pid) >= 0) return;  // 이미 맞춘 짝
+    if (gstate.flipOpen.indexOf(idx) >= 0) return;      // 이미 열린 카드
+    el.classList.remove("miss");
+    el.classList.add("flipped");
+    gstate.flipOpen.push(idx);
+    playSfx("pop");
+    if (gstate.flipOpen.length < 2) return;
+
+    gstate.locked = true;
+    const a = { idx: gstate.flipOpen[0], el: grid.querySelector(`.flip-card[data-idx="${gstate.flipOpen[0]}"]`), card: deck[gstate.flipOpen[0]] };
+    const b = { idx: gstate.flipOpen[1], el: grid.querySelector(`.flip-card[data-idx="${gstate.flipOpen[1]}"]`), card: deck[gstate.flipOpen[1]] };
+
+    if (a.card.pid === b.card.pid) {
+      const pair = byId(a.card.pid);
+      const last = gstate.matched.length + 1 >= total;
+      gstate.matched.push(a.card.pid);
+      gstate.flipOpen = [];
+      [a, b].forEach(x => { if (x.el) x.el.classList.add("matched"); });
+      if (fb) { fb.textContent = last ? "짝! 다 맞췄어요 🎉" : "짝! 맞았어요 👏"; fb.style.color = "var(--mint)"; }
+      playSfx(last ? "yay" : "chime");
+      if (!last) setTimeout(() => { if (gstate.flipToken === token && aliveFlip(grid, token)) playVoice(pair.audio); }, 220);
+      setTimeout(() => {
+        if (gstate.flipToken !== token) return;
+        gstate.locked = false;
+        if (gstate.matched.length >= total) finishGame(u);
+        else if (activeTab === "game" && $("gameStage") && document.body.contains($("gameStage"))) renderFlip(u, $("gameStage"), false);
+      }, last ? 950 : 900);
+    } else {
+      [a, b].forEach(x => { if (x.el) x.el.classList.add("miss"); });
+      if (fb) { fb.textContent = "음~ 다시 한번 볼까요?"; fb.style.color = "#FF6B6B"; }
+      playSfx("boing");
+      setTimeout(() => {
+        if (gstate.flipToken !== token) return;
+        gstate.flipOpen.forEach(i => {
+          const e2 = grid.querySelector(`.flip-card[data-idx="${i}"]`);
+          if (e2) e2.classList.remove("flipped", "miss");
+        });
+        gstate.flipOpen = [];
+        if (fb) { fb.innerHTML = "&nbsp;"; }
+        // 덮이는 회전 애니메이션이 끝난 뒤에 잠금을 풀어요
+        setTimeout(() => { if (gstate.flipToken === token) gstate.locked = false; }, 280);
+      }, 750);
+    }
+  }
+}
+function aliveFlip(grid, token) { return !!(grid && grid.isConnected && gstate.flipToken === token && activeTab === "game"); }
+
+/* 2-4) 새싹: 알파벳 채우기 (빈칸을 하나씩 눌러 단어 완성) ------------------
+   오늘의 낱말 그림·뜻과 빈칸(_ _ _)을 보여 주고, 아래에 섞인 알파벳 조각을
+   차례대로 눌러 단어를 완성해요. 6글자 이상은 첫 글자를 힌트로 미리 채워 둬요. */
+function makeBuildState(u, wi) {
+  const w = u.words[wi];
+  const chars = w.word.split("");
+  const letterCount = chars.filter(c => c !== " ").length;
+  const prefill = letterCount >= 6 ? 1 : 0;       // 6~7세가 길어서 지치지 않게 6글자 이상은 1칸 힌트
+  let hinted = 0;
+  const slots = [];
+  chars.forEach(c => {
+    if (c === " ") { slots.push({ ch: " ", space: true, hint: false, filled: true }); return; }
+    const isHint = hinted < prefill;
+    if (isHint) hinted++;
+    slots.push({ ch: c, space: false, hint: isHint, filled: isHint });
+  });
+  const pool = [];
+  slots.forEach(s => { if (!s.space && !s.hint) pool.push(s.ch); });
+  let order = shuffle(pool);
+  for (let k = 0; k < 8 && order.length > 1 && order.join("") === pool.join(""); k++) order = shuffle(pool);
+  return { wi, slots, tiles: order.map(ch => ({ ch, used: false })), locked: false, solved: false };
+}
+function renderBuilder(u, stage, inGesture) {
+  const total = 3;
+  if (gstate.round >= total) { finishGame(u); return; }
+  const wi = gstate.round % u.words.length;
+  if (!gstate.build || gstate.build.wi !== wi) gstate.build = makeBuildState(u, wi);
+  const b = gstate.build;
+  const w = u.words[wi];
+  const key = clipKeyOf(wi);
+  const fbHtml = "&nbsp;";
+
+  stage.innerHTML = `
+    <div class="game-stage builder">
+      <div class="game-progress">문제 ${gstate.round + 1} / ${total}</div>
+      <div class="game-prompt">빈칸을 하나씩 채워 단어를 완성해요!</div>
+      <button type="button" class="builder-pic" id="builderPic" aria-label="${w.word} 그림 · 눌러서 소리 듣기">
+        <svg viewBox="0 0 100 100" aria-hidden="true">${ART[w.art] || ""}</svg>
+      </button>
+      <div class="builder-ko">${w.ko}</div>
+      <div class="builder-hint">그림을 누르면 소리가 나요 · 알파벳을 차례대로 눌러요</div>
+      <div class="builder-slots" id="builderSlots">
+        ${b.slots.map((s, i) => s.space
+          ? `<span class="bslot-space" aria-hidden="true"></span>`
+          : `<button type="button" class="bslot${s.filled ? (s.hint ? " filled hint" : " filled") : ""}${b.solved ? " done-all" : ""}" data-slot="${i}" aria-label="칸 ${i + 1} ${s.filled ? s.ch : "빈칸"}">${s.filled ? s.ch : ""}</button>`).join("")}
+      </div>
+      <div class="builder-tiles" id="builderTiles">
+        ${b.tiles.map((t, i) => `<button type="button" class="ltile${t.used ? " used" : ""}" data-tile="${i}" aria-label="알파벳 ${t.ch}"${t.used ? " disabled" : ""}>${t.ch}</button>`).join("")}
+      </div>
+      <div class="feedback" id="fb">${fbHtml}</div>
+    </div>`;
+
+  const fb = $("fb");
+  const slotsBox = $("builderSlots"), tilesBox = $("builderTiles");
+  if (!slotsBox || !tilesBox) return;
+
+  function nextOpen() {
+    for (let i = 0; i < b.slots.length; i++) {
+      const s = b.slots[i];
+      if (!s.space && !s.filled) return i;
+    }
+    return -1;
+  }
+  function cueSlot(i) {
+    const el = i >= 0 ? slotsBox.querySelector(`.bslot[data-slot="${i}"]`) : null;
+    if (!el) return;
+    el.classList.remove("nextcue");
+    void el.offsetWidth;
+    el.classList.add("nextcue");
+  }
+
+  on($("builderPic"), () => { playOne(key, null); });
+
+  slotsBox.querySelectorAll(".bslot").forEach(el => {
+    on(el, () => {
+      const i = Number(el.dataset.slot);
+      const s = b.slots[i];
+      if (!s) return;
+      if (s.filled) { playOne(key, null); return; }      // 채운 칸을 누르면 단어 소리를 다시 들어요
+      if (b.locked || b.solved) return;
+      cueSlot(nextOpen());                               // 빈칸을 누르면 다음에 채울 칸을 살짝 보여 줘요
+    });
+  });
+
+  tilesBox.querySelectorAll(".ltile").forEach(el => {
+    on(el, () => {
+      if (b.locked || b.solved) return;
+      const ti = Number(el.dataset.tile);
+      const t = b.tiles[ti];
+      if (!t || t.used) return;
+      const n = nextOpen();
+      if (n < 0) return;
+      const slot = b.slots[n];
+      if (t.ch === slot.ch) {
+        // 맞는 글자: 챱! 하고 칸에 들어가요
+        t.used = true;
+        el.classList.add("used");
+        slot.filled = true;
+        const slotEl = slotsBox.querySelector(`.bslot[data-slot="${n}"]`);
+        if (slotEl) { slotEl.textContent = t.ch; slotEl.classList.remove("nextcue", "hint"); slotEl.classList.add("filled"); }
+        if (fb) { fb.textContent = "좋아요! 하나 더 채워 볼까요?"; fb.style.color = "var(--mint)"; }
+        playSfx("pop");
+        const open = nextOpen();
+        if (open < 0) { completeWord(); return; }
+        cueSlot(open);
+      } else {
+        // 틀린 글자: 살랑 흔들리고 다시 골라요
+        el.classList.add("wrong");
+        if (fb) { fb.textContent = "음~ 차례대로 하나씩 골라 볼까요?"; fb.style.color = "#FF6B6B"; }
+        playSfx("boing");
+        setTimeout(() => el.classList.remove("wrong"), 380);
+      }
+    });
+  });
+
+  function completeWord() {
+    b.locked = true;
+    b.solved = true;
+    slotsBox.querySelectorAll(".bslot").forEach(el => { el.classList.remove("nextcue"); el.classList.add("done-all"); });
+    if (fb) { fb.textContent = `딩동댕! ${w.word} 완성! ⭐`; fb.style.color = "var(--mint)"; }
+    const last = gstate.round + 1 >= total;
+    playSfx(last ? "yay" : "chime");
+    playVoice(key);
+    const myBuild = b;
+    setTimeout(() => {
+      if (gstate.build !== myBuild) return;
+      gstate.round++;
+      gstate.build = null;
+      gstate.locked = false;
+      if (activeTab === "game" && $("gameStage") && document.body.contains($("gameStage"))) {
+        if (gstate.round >= total) finishGame(u);
+        else renderBuilder(u, $("gameStage"), false);
+      }
+    }, last ? 1300 : 1450);
+  }
+
+  if (inGesture) playVoice(key);
+  else setTimeout(() => {
+    if (gstate.build === b && activeTab === "game" && $("gameStage") && document.body.contains($("gameStage")) && !b.solved) playVoice(key);
+  }, 320);
 }
 
 /* 2-3) 글자 풍선 터뜨리기 -------------------------------------------------- */
