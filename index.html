@@ -272,35 +272,8 @@
   .match-col.right .link-dot { left: -9px; }
   .m-card.matched .link-dot { background: var(--mint); border-color: var(--mint); }
 
-  /* 고무줄 선긋기 (짝수 날) */
-  .line-board {
-    position: relative; padding: 2px 9px; margin-top: 4px;
-    touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-  }
-  .line-board .match-grid { gap: 3px 26px; }
-  .line-board .m-card { cursor: pointer; }
-  .line-board .m-card * { pointer-events: none; }
-  .line-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
-  .line-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .line-halo { stroke: var(--surface); stroke-width: 9; opacity: .92; }
-  .line-done { stroke: var(--mint); stroke-width: 5.5; }
-  .line-pull, .line-spring { stroke: var(--unit-color, var(--accent)); stroke-width: 5.5; }
-  .line-stub { stroke: var(--unit-color, var(--accent)); stroke-width: 5; opacity: .9; }
-  .line-knot { fill: var(--mint); stroke: var(--surface); stroke-width: 2; }
-  .line-tip { fill: var(--unit-color, var(--accent)); stroke: var(--surface); stroke-width: 2.5; }
-  .line-tip.pulse { animation: tipPulse 1s ease-in-out infinite; }
-  @keyframes tipPulse { 0%,100% { r: 7px } 50% { r: 9.5px } }
-  .line-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .m-card.snap { animation: snapPop .38s ease; }
-  @keyframes snapPop { 0% { transform: scale(1) } 45% { transform: scale(1.05) } 100% { transform: scale(1) } }
-  /* [수정] 선긋기: 동그라미 정조준 없이 카드 전체가 판정 영역, 끌고 있는 후보 카드는 반짝 강조 */
-  .line-board .m-card { transition: transform .12s ease, border-color .12s ease, background .12s ease, box-shadow .12s ease; }
-  .line-board .m-card.hover-target {
-    border-color: var(--mint); background: rgba(46,196,182,.13);
-    box-shadow: 0 0 0 3px rgba(46,196,182,.30); transform: scale(1.04);
-  }
-
   /* 3일 주기: 카드 뒤집기 (2×3 그리드 · 3D 회전) */
+  .flip-hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .flip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin: 6px 0 2px; }
   @media (min-width: 560px) { .flip-grid { grid-template-columns: repeat(3, 1fr); } }
   .flip-card {
@@ -594,13 +567,12 @@ function readLevel() {
 }
 let curLevel = readLevel();
 
-/* 3일 주기 교차: (day-1) % 3 → 0 짝맞추기(match) · 1 고무줄 선긋기(line) · 2 카드 뒤집기(flip).
-   세 게임 모두 완료 키는 gamewin_${id}_match 하나를 함께 써서 기존 기록·도장과 100% 호환돼요.
+/* 3일 주기 교차: (day-1) % 3 → 0·1 그림-단어 짝맞추기(match) · 2 카드 뒤집기(flip).
+   두 게임 모두 완료 키는 gamewin_${id}_match 하나를 함께 써서 기존 기록·도장과 100% 호환돼요.
    🌿 새싹 단계는 2번째 게임 칸을 '✏️ 글자 채우기'(알파벳 조각으로 단어 완성)로 써요. */
-const ROT_GAMES = ["match", "line", "flip"];
+const ROT_GAMES = ["match", "match", "flip"];
 const ROT_INFO = {
   match: { ic: "🧩", label: "짝맞추기",   short: "짝맞추기" },
-  line:  { ic: "🪢", label: "선긋기",     short: "고무줄 선긋기" },
   flip:  { ic: "🃏", label: "카드 뒤집기", short: "카드 뒤집기" }
 };
 function rotGame(u) { return ROT_GAMES[u ? (((u.day - 1) % 3) + 3) % 3 : 0]; }
@@ -721,7 +693,7 @@ function unlockAudio(ev) {
 document.addEventListener("pointerdown", unlockAudio, true);
 document.addEventListener("touchstart", unlockAudio, true);
 document.addEventListener("click", unlockAudio, true);
-/* 고무줄 선긋기처럼 손을 뗀 뒤(애니메이션 콜백)에 소리가 나는 경우를 위해,
+/* 손을 뗀 뒤(애니메이션 콜백)에 소리가 나는 경우를 위해,
    보드를 누르는 순간 두 플레이어를 조용히 미리 열어 둬요. */
 function unlockNow() {
   if (audioUnlocked) return;
@@ -1061,7 +1033,7 @@ function renderGame(u, p, inGesture) {
   const won = MODES.filter(m => isGameWin(u.id, m.id)).length;
   const gameSub = curLevel === "sprout"
     ? "게임 3가지 중 하나를 골라요. ✏️ 글자 채우기로 오늘의 낱말을 완성해요!"
-    : "게임 3가지 중 하나를 골라요. 짝맞추기 → 선긋기 → 카드 뒤집기가 3일마다 돌아가요!";
+    : "게임 3가지 중 하나를 골라요. 그림-단어 짝맞추기와 카드 뒤집기가 3일마다 돌아가요!";
   p.innerHTML = `
     <h2 class="sec-title">🎮 오늘의 게임</h2>
     <p class="sec-sub">${gameSub}</p>
@@ -1090,7 +1062,6 @@ function renderGame(u, p, inGesture) {
   if (gameMode === "match") {
     if (curLevel === "sprout") return renderBuilder(u, stage, inGesture);   // 새싹: ✏️ 글자 채우기
     const g = rotGame(u);                                                  // 씨앗·나무: 3일 주기
-    if (g === "line") return renderLine(u, stage, inGesture);
     if (g === "flip") return renderFlip(u, stage, inGesture);
     return renderMatch(u, stage, inGesture);
   }
@@ -1371,7 +1342,7 @@ function renderTreeQuiz(u, stage, inGesture) {
   }, 320);
 }
 
-/* 2-2) 그림-단어 짝맞추기 (홀수 날) --------------------------------------- */
+/* 2-2) 그림-단어 짝맞추기 (3일 주기: 1·2일차) ------------------------------- */
 function renderMatch(u, stage, inGesture) {
   const pairs = buildPairs(u);
   const total = pairs.length;
@@ -1478,325 +1449,7 @@ function renderMatch(u, stage, inGesture) {
   }
 }
 
-/* 2-2b) 고무줄 선긋기 (짝수 날) --------------------------------------------
-   왼쪽 그림에서 오른쪽 낱말로 고무줄을 꾹 끌어서 잇거나(pointer drag),
-   왼쪽 → 오른쪽 차례로 눌러서(tap-tap) 이어요. 틀리면 고무줄이 튕겨 돌아와요. */
-function renderLine(u, stage, inGesture) {
-  const pairs = buildPairs(u);
-  const total = pairs.length;
-  if (gstate.matched.length >= total) { finishGame(u); return; }
-  const byId = id => pairs.find(p => p.id === id);
-  const leftOrder = gstate.leftOrder || (gstate.leftOrder = shuffle(pairs.map(p => p.id)));
-  const rightOrder = gstate.rightOrder || (gstate.rightOrder = shuffle(pairs.map(p => p.id)));
-  const prompt = curLevel === "tree" ? "그림과 문장을 고무줄로 이어요" : "그림과 낱말을 고무줄로 이어요";
-
-  stage.innerHTML = `
-    <div class="game-stage">
-      <div class="game-prompt">${prompt}</div>
-      <div class="game-progress">${gstate.matched.length} / ${total} 짝 완성</div>
-      <div class="line-board" id="lineBoard">
-        <div class="match-grid line-grid">
-          <div class="match-col left" id="leftCol"></div>
-          <div class="match-col right" id="rightCol"></div>
-        </div>
-        <svg class="line-svg" id="lineSvg" aria-hidden="true"></svg>
-      </div>
-      <div class="feedback" id="fb">&nbsp;</div>
-      <div class="line-hint">카드 아무 데나 꾹 눌러 끌어서 반대쪽 카드 위에 놓으면 이어져요! 차례로 눌러도 돼요</div>
-    </div>`;
-
-  const board = $("lineBoard"), svg = $("lineSvg"), fb = $("fb");
-  const leftCol = $("leftCol"), rightCol = $("rightCol");
-  const leftEls = {}, rightEls = {};
-  let geom = {};
-
-  leftOrder.forEach(id => {
-    const p = byId(id);
-    const c = document.createElement("button");
-    c.type = "button";
-    c.className = "m-card line-card pic" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
-    c.dataset.pid = id;
-    c.dataset.side = "left";
-    c.setAttribute("aria-label", p.kind === "scene" ? `그림 ${p.k + 1}` : u.words[p.i].ko);
-    c.innerHTML = leftCardHtml(u, p) + `<span class="link-dot line-dot" aria-hidden="true"></span>`;
-    leftEls[id] = c;
-    leftCol.appendChild(c);
-  });
-  rightOrder.forEach(id => {
-    const p = byId(id);
-    const c = document.createElement("button");
-    c.type = "button";
-    c.className = "m-card line-card" + (gstate.matched.indexOf(id) >= 0 ? " matched" : "");
-    c.dataset.pid = id;
-    c.dataset.side = "right";
-    c.setAttribute("aria-label", p.kind === "scene" ? u.sentences[p.k].en : u.words[p.i].word);
-    c.innerHTML = rightCardHtml(u, p) + `<span class="link-dot line-dot" aria-hidden="true"></span>`;
-    rightEls[id] = c;
-    rightCol.appendChild(c);
-  });
-
-  let press = null, drag = null, sel = null, anim = null, busy = false, raf = 0, alive = true;
-  let hoverEl = null;
-  const otherSide = s => (s === "left" ? "right" : "left");
-  function setHover(el) {
-    if (hoverEl === el) return;
-    if (hoverEl) hoverEl.classList.remove("hover-target");
-    hoverEl = el || null;
-    if (hoverEl) hoverEl.classList.add("hover-target");
-  }
-  /* [수정] 손가락을 뗀 자리(카드 사각형 + 8px 여유)로 짝을 판정해요.
-     동그라미를 정확히 맞히지 못해도 카드 아무 데나 놓으면 연결돼요. */
-  function hitCard(clientX, clientY, side) {
-    const els = side === "right" ? rightEls : leftEls;
-    let best = null, bestD = Infinity;
-    for (const pid in els) {
-      if (gstate.matched.indexOf(Number(pid)) >= 0) continue;
-      const r = els[pid].getBoundingClientRect();
-      const pad = 8;
-      if (clientX < r.left - pad || clientX > r.right + pad || clientY < r.top - pad || clientY > r.bottom + pad) continue;
-      const d = Math.hypot(clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2));
-      if (d < bestD) { bestD = d; best = { pid: Number(pid), el: els[pid] }; }
-    }
-    return best;
-  }
-
-  function measure() {
-    const br = board.getBoundingClientRect();
-    geom = {};
-    pairs.forEach(p => {
-      const le = leftEls[p.id], re = rightEls[p.id];
-      if (!le || !re) return;
-      const a = le.getBoundingClientRect(), b = re.getBoundingClientRect();
-      geom[p.id] = {
-        lx: a.right - br.left, ly: a.top + a.height / 2 - br.top,
-        rx: b.left - br.left, ry: b.top + b.height / 2 - br.top
-      };
-    });
-  }
-  function anchorOf(side, id) {
-    const g = geom[id];
-    if (!g) return { x: 0, y: 0 };
-    return side === "left" ? { x: g.lx, y: g.ly } : { x: g.rx, y: g.ry };
-  }
-  function localPoint(ev) {
-    const br = board.getBoundingClientRect();
-    return { x: ev.clientX - br.left, y: ev.clientY - br.top };
-  }
-  /* 처진 고무줄 곡선 (sag 만큼 아래로 늘어져요) */
-  function curvePath(x1, y1, x2, y2, sag) {
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-    const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
-    const off = Math.min(len * sag, 34);
-    const cx = mx - (dy / len) * off, cy = my + (dx / len) * off;
-    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
-  }
-
-  function paint() {
-    if (!alive || !svg.isConnected) return;
-    let h = "";
-    gstate.matched.forEach(id => {
-      const g = geom[id]; if (!g) return;
-      const d = curvePath(g.lx, g.ly, g.rx, g.ry, 0.08);
-      h += `<path class="line-halo" d="${d}"/><path class="line-done" d="${d}"/>`
-        + `<circle class="line-knot" cx="${g.lx}" cy="${g.ly}" r="4.5"/><circle class="line-knot" cx="${g.rx}" cy="${g.ry}" r="4.5"/>`;
-    });
-    if (drag) {
-      const g = geom[drag.pid];
-      if (g) {
-        const sx = drag.side === "left" ? g.lx : g.rx, sy = drag.side === "left" ? g.ly : g.ry;
-        const d = curvePath(sx, sy, drag.cx, drag.cy, 0.10);
-        h += `<path class="line-halo" d="${d}"/><path class="line-pull" d="${d}"/>`
-          + `<circle class="line-tip" cx="${drag.cx}" cy="${drag.cy}" r="7"/>`;
-      }
-    } else if (anim) {
-      const g = geom[anim.pid];
-      if (g) {
-        const sx = anim.side === "left" ? g.lx : g.rx, sy = anim.side === "left" ? g.ly : g.ry;
-        const d = curvePath(sx, sy, anim.cx, anim.cy, 0.08);
-        h += `<path class="line-halo" d="${d}"/><path class="${anim.kind === "bounce" ? "line-spring" : "line-pull"}" d="${d}"/>`
-          + `<circle class="line-tip" cx="${anim.cx}" cy="${anim.cy}" r="7"/>`;
-      }
-    } else if (sel) {
-      const g = geom[sel.pid];
-      if (g) {
-        const sx = sel.side === "left" ? g.lx : g.rx, sy = sel.side === "left" ? g.ly : g.ry;
-        const dir = sel.side === "left" ? 1 : -1;
-        const d = curvePath(sx, sy, sx + dir * 26, sy + 10, 0.3);
-        h += `<path class="line-halo" d="${d}"/><path class="line-stub" d="${d}"/>`
-          + `<circle class="line-tip pulse" cx="${sx + dir * 26}" cy="${sy + 10}" r="7"/>`;
-      }
-    }
-    svg.innerHTML = h;
-  }
-
-  function startLoop() { if (!raf && alive) raf = requestAnimationFrame(loop); }
-  function loop(ts) {
-    raf = 0;
-    if (!alive || !svg.isConnected) return;
-    let need = false;
-    if (drag) {
-      drag.cx += (drag.tx - drag.cx) * 0.42;      // 살짝 늦게 따라와서 고무줄처럼 늘어나요
-      drag.cy += (drag.ty - drag.cy) * 0.42;
-      if (Math.hypot(drag.tx - drag.cx, drag.ty - drag.cy) > 0.4) need = true;
-      paint();
-    }
-    if (anim) {
-      const t = Math.min(1, (ts - anim.t0) / anim.dur);
-      if (anim.kind === "bounce") {
-        const k = Math.pow(2, -7 * t) * Math.cos(t * Math.PI * 4.5);   // 튕기며 제자리로
-        anim.cx = anim.ax + (anim.fx - anim.ax) * k;
-        anim.cy = anim.ay + (anim.fy - anim.ay) * k;
-        if (t >= 1) { anim = null; busy = false; } else need = true;
-      } else if (anim.kind === "snap") {
-        const c1 = 1.70158, c3 = c1 + 1;
-        const e = 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);   // easeOutBack
-        anim.cx = anim.ax + (anim.tx - anim.ax) * e;
-        anim.cy = anim.ay + (anim.ty - anim.ay) * e;
-        if (t >= 1) { const a = anim; anim = null; commitMatch(a.pid); } else need = true;
-      }
-      paint();
-    }
-    if (need) startLoop();
-  }
-
-  function commitMatch(pid) {
-    const p = byId(pid);
-    const last = gstate.matched.length + 1 >= total;
-    if (gstate.matched.indexOf(pid) < 0) gstate.matched.push(pid);
-    anim = null;
-    drag = null;
-    sel = null;
-    const le = leftEls[pid], re = rightEls[pid];
-    [le, re].forEach(el => { if (el) { el.classList.remove("sel", "miss"); el.classList.add("matched", "snap"); } });
-    if (fb) { fb.textContent = last ? "짝! 다 맞췄어요 🎉" : "짝! 맞았어요 👏"; fb.style.color = "var(--mint)"; }
-    playSfx(last ? "yay" : "chime");
-    if (!last) setTimeout(() => { if (alive) playVoice(p.audio); }, 240);
-    paint();
-    setTimeout(() => {
-      if (gstate.matched.length >= total) finishGame(u);
-      else if (alive && activeTab === "game" && $("gameStage")) renderLine(u, $("gameStage"), false);
-    }, 1250);
-  }
-
-  function evaluate(startId, startSide, targetId, fromPt) {
-    busy = true;
-    sel = null;
-    drag = null;
-    const startA = anchorOf(startSide, startId);
-    if (startId === targetId) {
-      const endA = anchorOf(otherSide(startSide), startId);
-      const from = fromPt || endA;
-      if (Math.hypot(from.x - endA.x, from.y - endA.y) < 3) {
-        anim = null;
-        commitMatch(startId);
-      } else {
-        anim = { kind: "snap", pid: startId, side: startSide, ax: startA.x, ay: startA.y,
-                 fx: from.x, fy: from.y, tx: endA.x, ty: endA.y, cx: from.x, cy: from.y,
-                 t0: performance.now(), dur: 280 };
-        paint();
-        startLoop();
-      }
-    } else {
-      const other = otherSide(startSide);
-      const from = fromPt || anchorOf(other, targetId);
-      const targetEl = other === "right" ? rightEls[targetId] : leftEls[targetId];
-      if (targetEl) {
-        targetEl.classList.add("miss");
-        setTimeout(() => targetEl.classList.remove("miss"), 420);
-      }
-      if (fb) { fb.textContent = "음~ 다시 한번 볼까요?"; fb.style.color = "#FF6B6B"; }
-      playSfx("boing");
-      anim = { kind: "bounce", pid: startId, side: startSide, ax: startA.x, ay: startA.y,
-               fx: from.x, fy: from.y, cx: from.x, cy: from.y, t0: performance.now(), dur: 430 };
-      paint();
-      startLoop();
-    }
-  }
-
-  board.addEventListener("pointerdown", ev => {
-    if (busy || !alive) return;
-    const card = ev.target && ev.target.closest ? ev.target.closest(".m-card") : null;
-    if (!card || !board.contains(card)) return;
-    const pid = Number(card.dataset.pid), side = card.dataset.side;
-    if (gstate.matched.indexOf(pid) >= 0) return;
-    ev.preventDefault();
-    unlockNow();
-    measure();
-    setHover(null);
-    const pt = localPoint(ev);
-    const a = anchorOf(side, pid);
-    press = { pid, side, x0: ev.clientX, y0: ev.clientY, id: ev.pointerId, moved: false, prevSel: sel };
-    drag = { pid, side, tx: pt.x, ty: pt.y, cx: a.x, cy: a.y };
-    anim = null;
-    try { board.setPointerCapture(ev.pointerId); } catch (e) {}
-    paint();
-    startLoop();
-  });
-
-  board.addEventListener("pointermove", ev => {
-    if (!press || ev.pointerId !== press.id || !drag) return;
-    if (!press.moved && Math.hypot(ev.clientX - press.x0, ev.clientY - press.y0) > 10) press.moved = true;
-    const pt = localPoint(ev);
-    drag.tx = pt.x; drag.ty = pt.y;
-    if (press.moved) {
-      // 끌고 있는 손가락이 반대쪽 카드 위에 오면 그 카드를 반짝 강조해요
-      const hit = hitCard(ev.clientX, ev.clientY, otherSide(press.side));
-      setHover(hit ? hit.el : null);
-    }
-    startLoop();
-  });
-
-  function endPress(ev, cancelled) {
-    if (!press || (ev && ev.pointerId !== press.id)) return;
-    const p = press;
-    press = null;
-    setHover(null);
-    try { board.releasePointerCapture(p.id); } catch (e) {}
-    const moved = p.moved || (ev && Math.hypot(ev.clientX - p.x0, ev.clientY - p.y0) > 10);
-    const d = drag;
-    drag = null;
-    if (moved && !cancelled && ev) {
-      /* [수정] elementFromPoint 대신 카드 사각형(+8px) 안에 손가락이 있으면 그 카드로 판정해요.
-         왼쪽→오른쪽은 물론 오른쪽→왼쪽으로 끌어도 똑같이 이어져요. */
-      const hit = hitCard(ev.clientX, ev.clientY, otherSide(p.side));
-      if (hit) {
-        evaluate(p.pid, p.side, hit.pid, d ? { x: d.cx, y: d.cy } : null);
-      } else {
-        // 허공(카드 밖)에서 손을 뗐어요 → 고무줄이 튕겨 돌아와요
-        const a = anchorOf(p.side, p.pid);
-        const from = d ? { x: d.cx, y: d.cy } : a;
-        busy = true;
-        anim = { kind: "bounce", pid: p.pid, side: p.side, ax: a.x, ay: a.y,
-                 fx: from.x, fy: from.y, cx: from.x, cy: from.y, t0: performance.now(), dur: 430 };
-        paint();
-        startLoop();
-      }
-    } else if (cancelled) {
-      sel = null;
-      paint();
-    } else {
-      // 탭: 왼쪽 → 오른쪽 차례로 눌러서 잇기
-      const prev = p.prevSel;
-      if (prev && prev.side !== p.side) {
-        sel = null;
-        evaluate(prev.pid, prev.side, p.pid, null);
-      } else if (prev && prev.pid === p.pid) {
-        sel = null;
-        paint();
-      } else {
-        sel = { pid: p.pid, side: p.side };
-        paint();
-      }
-    }
-  }
-  board.addEventListener("pointerup", ev => endPress(ev, false));
-  board.addEventListener("pointercancel", ev => endPress(ev, true));
-
-  measure();
-  paint();
-}
-
-/* 2-2c) 카드 뒤집기 (3일 주기: 3쌍 = 6장) --------------------------------
+/* 2-2b) 카드 뒤집기 (3일 주기: 3일차 · 3쌍 = 6장) ------------------------
    카드를 뒤집어 그림(장면)과 낱말(문장) 짝을 찾아요. 짝이 맞으면 민트색으로
    빛나고 소리와 함께 그대로 열린 채 남아요. 틀리면 잠깐 보여 주고 다시 덮어요. */
 function buildFlipDeck(u) {
@@ -1830,7 +1483,7 @@ function renderFlip(u, stage, inGesture) {
       <div class="game-progress">${gstate.matched.length} / ${total} 짝 완성</div>
       <div class="flip-grid" id="flipGrid"></div>
       <div class="feedback" id="fb">&nbsp;</div>
-      <div class="line-hint">카드를 눌러 뒤집고, 짝이 맞는 두 장을 찾아요!</div>
+      <div class="flip-hint">카드를 눌러 뒤집고, 짝이 맞는 두 장을 찾아요!</div>
     </div>`;
 
   const grid = $("flipGrid"), fb = $("fb");
